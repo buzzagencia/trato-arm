@@ -3,6 +3,7 @@ import type pg from "pg";
 import { config } from "./config.js";
 import { decrypt } from "./crypto.js";
 import { sendText } from "./whatsapp.js";
+import { costUsd, pickModel } from "./pricing.js";
 
 export interface ChatTurn { role: "user" | "assistant"; content: string }
 
@@ -93,19 +94,19 @@ export async function runAgent(pool: pg.Pool, job: { conversationId: string; mes
   );
   if (skip.rows.length > 0) return;
 
-  // Tope diario de tokens por marca
+  // Tope diario de gasto por marca (en US$, suma del costo real de cada corrida)
   const used = await pool.query(
-    "select coalesce(sum(coalesce(input_tokens,0) + coalesce(output_tokens,0)), 0)::bigint as t from agent_runs where brand_id = $1 and started_at > now() - interval '24 hours'",
+    "select coalesce(sum(cost_usd), 0)::float8 as t from agent_runs where brand_id = $1 and started_at > now() - interval '24 hours'",
     [brandId],
   );
-  const overBudget = Number(used.rows[0].t) >= config.maxTokensPerBrandDay;
+  const overBudget = Number(used.rows[0].t) >= config.maxCostUsdPerBrandDay;
 
   const run = await pool.query(
     "insert into agent_runs (brand_id, conversation_id, contact_id, trigger, model) values ($1,$2,$3,'inbound_message',$4) returning id",
-    [brandId, conversationId, conv.contact_id, config.model],
+    [brandId, conversationId, conv.contact_id, config.modelFast],
   );
   const runId: string = run.rows[0].id;
-  let inTok = 0, outTok = 0;
+  let inTok = 0, outTok = 0, cacheRead = 0, cacheWrite = 0, cost = 0, modelUsed = config.modelFast;
 
   const reply = async (text: string, senderType: "agent" | "system" = "agent") => {
     let waId = "";
@@ -159,14 +160,32 @@ export async function runAgent(pool: pg.Pool, job: { conversationId: string; mes
 
     const system = buildSystemPrompt({ name: conv.brand_name, tone_prompt: conv.tone_prompt }, knowledge);
     const messages: Anthropic.MessageParam[] = turns.map((t) => ({ role: t.role, content: t.content }));
+    // Parte fija (reglas + conocimiento + herramientas) en cache: las llamadas siguientes la leen a una decima parte del precio.
+    const systemBlocks: Anthropic.TextBlockParam[] = [{ type: "text", text: system, cache_control: { type: "ephemeral" } }];
+    let model = pickModel(turns, config.modelFast, config.model);
 
     let finalText = "";
     let escalated = false;
 
     for (let i = 0; i < 4; i++) {
-      const res = await client().messages.create({ model: config.model, max_tokens: 700, system, tools, messages });
-      inTok += res.usage.input_tokens;
-      outTok += res.usage.output_tokens;
+      let res: Anthropic.Message;
+      try {
+        res = await client().messages.create({ model, max_tokens: 700, system: systemBlocks, tools, messages });
+      } catch (e: any) {
+        // Si el modelo barato no existe o no esta disponible, se reintenta con el fuerte.
+        if (model !== config.model && (e?.status === 404 || e?.status === 400)) {
+          model = config.model;
+          res = await client().messages.create({ model, max_tokens: 700, system: systemBlocks, tools, messages });
+        } else throw e;
+      }
+      modelUsed = model;
+      const u = res.usage as Anthropic.Usage;
+      const usage = { input: u.input_tokens, output: u.output_tokens, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0 };
+      inTok += usage.input + usage.cacheRead + usage.cacheWrite;
+      outTok += usage.output;
+      cacheRead += usage.cacheRead;
+      cacheWrite += usage.cacheWrite;
+      cost += costUsd(model, usage) ?? 0;
 
       const text = res.content.filter((b): b is Anthropic.TextBlock => b.type === "text").map((b) => b.text).join("\n").trim();
       const uses = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
@@ -210,13 +229,14 @@ export async function runAgent(pool: pg.Pool, job: { conversationId: string; mes
     const out = (finalText || (escalated ? FALLBACK_HANDOFF : "")).slice(0, 1500);
     if (out) await reply(out);
     await pool.query(
-      "update agent_runs set status='done', finished_at=now(), input_tokens=$2, output_tokens=$3 where id=$1",
-      [runId, inTok, outTok],
+      "update agent_runs set status='done', finished_at=now(), input_tokens=$2, output_tokens=$3, model=$4, cost_usd=$5 where id=$1",
+      [runId, inTok, outTok, modelUsed, cost],
     );
+    console.log(JSON.stringify({ evt: "agent_run", model: modelUsed, in: inTok, out: outTok, cacheRead, cacheWrite, costUsd: Number(cost.toFixed(5)) }));
   } catch (e: any) {
     await pool.query(
-      "update agent_runs set status='error', error=$2, finished_at=now(), input_tokens=$3, output_tokens=$4 where id=$1",
-      [runId, String(e?.message ?? e).slice(0, 500), inTok, outTok],
+      "update agent_runs set status='error', error=$2, finished_at=now(), input_tokens=$3, output_tokens=$4, cost_usd=$5 where id=$1",
+      [runId, String(e?.message ?? e).slice(0, 500), inTok, outTok, cost],
     );
     throw e; // la cola reintenta
   }
