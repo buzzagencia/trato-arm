@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Consola de pruebas · Trato</title>
+<style>
+  :root{--verde:#0B4F3F;--tinta:#16201d;--gris:#5d6b66;--linea:#dfe5e2;--fondo:#f6f8f7}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--fondo);color:var(--tinta);display:flex;flex-direction:column}
+  header{background:#fff;border-bottom:1px solid var(--linea);padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header a{color:var(--verde);text-decoration:none;font-weight:600}
+  header .sp{flex:1}
+  .chip{font-size:12px;padding:3px 9px;border-radius:99px;background:#e8f1ee;color:var(--verde)}
+  .chip.warn{background:#fdf0d8;color:#8a5a00}
+  button{font:inherit;border:1px solid var(--linea);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+  button.pri{background:var(--verde);border-color:var(--verde);color:#fff}
+  button:disabled{opacity:.5;cursor:default}
+  #acceso{max-width:420px;margin:12vh auto;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:24px}
+  #acceso h2{margin:0 0 6px}
+  #acceso p{color:var(--gris);margin:0 0 14px;font-size:14px;line-height:1.5}
+  input[type=password],input[type=text]{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--linea);border-radius:8px}
+  #app{flex:1;display:none;flex-direction:column;min-height:0;max-width:720px;width:100%;margin:0 auto}
+  #chat{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .b{max-width:78%;padding:9px 12px;border-radius:12px;line-height:1.45;white-space:pre-wrap;font-size:15px}
+  .b.in{align-self:flex-end;background:var(--verde);color:#fff;border-bottom-right-radius:3px}
+  .b.out{align-self:flex-start;background:#fff;border:1px solid var(--linea);border-bottom-left-radius:3px}
+  .b small{display:block;opacity:.6;font-size:11px;margin-top:4px}
+  .b.fail{border-color:#d9534f}
+  .aviso{align-self:center;font-size:12.5px;color:var(--gris);background:#eef2f0;border-radius:8px;padding:6px 10px}
+  form{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--linea);background:#fff}
+  #vacio{color:var(--gris);text-align:center;margin:auto;font-size:14px;line-height:1.6;max-width:420px}
+</style>
+</head>
+<body>
+<header>
+  <a href="/">Trato</a> <span>Consola de pruebas · Hotel Yemaya</span>
+  <span class="chip warn">Modo prueba: no se envía nada a WhatsApp</span>
+  <span class="sp"></span>
+  <span id="quien" class="chip"></span>
+  <button id="nueva" style="display:none">Nueva conversación</button>
+</header>
+
+<section id="acceso">
+  <h2>Clave de pruebas</h2>
+  <p>Es la que pusiste en Railway como <b>TEST_CONSOLE_KEY</b>. Se guarda solo en esta pestaña.</p>
+  <input id="clave" type="password" placeholder="Clave" autocomplete="off">
+  <p id="err" style="color:#b3261e;margin:10px 0 0"></p>
+  <p style="margin-top:14px"><button class="pri" id="entrar">Entrar</button></p>
+</section>
+
+<section id="app">
+  <div id="chat"><div id="vacio">Escribe un mensaje como si fueras un cliente.<br>Ejemplo: “Hola, ¿cuánto cuesta una habitación matrimonial?”</div></div>
+  <form id="f">
+    <input id="txt" type="text" maxlength="500" placeholder="Escribe un mensaje…" autocomplete="off">
+    <button class="pri" id="enviar">Enviar</button>
+  </form>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+let clave=sessionStorage.getItem('tk')||'', phone=sessionStorage.getItem('tp')||'', timer=null, esperando=false;
+const nuevoTel=()=>'5199'+String(Math.floor(Math.random()*1e7)).padStart(7,'0');
+function api(path,opt={}){return fetch(path,{...opt,headers:{'content-type':'application/json','x-test-key':clave,...(opt.headers||{})}})}
+function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
+
+async function entrar(){
+  clave=$('#clave').value||clave; $('#err').textContent='';
+  if(!phone){phone=nuevoTel();sessionStorage.setItem('tp',phone)}
+  const r=await api('/api/probar/mensajes?phone='+phone);
+  if(r.status===404){$('#err').textContent='La consola está apagada: falta la variable TEST_CONSOLE_KEY en Railway.';return}
+  if(r.status===401){$('#err').textContent='Clave incorrecta.';return}
+  sessionStorage.setItem('tk',clave);
+  $('#acceso').style.display='none'; $('#app').style.display='flex'; $('#nueva').style.display='';
+  $('#quien').textContent='Cliente de prueba: +'+phone;
+  cargar(); timer=setInterval(cargar,2000); $('#txt').focus();
+}
+async function cargar(){
+  const r=await api('/api/probar/mensajes?phone='+phone); if(!r.ok)return;
+  const {mensajes,handler}=await r.json();
+  const chat=$('#chat'); const abajo=chat.scrollHeight-chat.scrollTop-chat.clientHeight<80;
+  let h='';
+  if(!mensajes.length) h='<div id="vacio">Escribe un mensaje como si fueras un cliente.<br>Ejemplo: “Hola, ¿cuánto cuesta una habitación matrimonial?”</div>';
+  for(const m of mensajes){
+    const hora=new Date(m.created_at).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+    const cls=m.direction==='in'?'in':'out'+(m.status==='failed'?' fail':'');
+    h+=`<div class="b ${cls}">${esc(m.body||'')}<small>${m.direction==='in'?'Cliente':(m.sender_type==='agent'?'Agente':m.sender_type)} · ${hora}${m.status==='failed'?' · falló: '+esc(m.error||''):''}</small></div>`;
+  }
+  const ult=mensajes[mensajes.length-1];
+  esperando=!!ult&&ult.direction==='in'&&handler==='agent';
+  if(esperando) h+='<div class="aviso">El agente está escribiendo…</div>';
+  if(handler==='human') h+='<div class="aviso">La conversación pasó a una persona del equipo: el agente ya no responde aquí.</div>';
+  chat.innerHTML=h; if(abajo||esperando) chat.scrollTop=chat.scrollHeight;
+}
+$('#entrar').onclick=entrar; $('#clave').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()});
+$('#f').onsubmit=async e=>{
+  e.preventDefault(); const t=$('#txt').value.trim(); if(!t)return;
+  $('#enviar').disabled=true; $('#txt').value='';
+  const r=await api('/api/probar/enviar',{method:'POST',body:JSON.stringify({text:t,phone})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));alert(j.error||'No se pudo enviar')}
+  $('#enviar').disabled=false; cargar(); $('#txt').focus();
+};
+$('#nueva').onclick=()=>{phone=nuevoTel();sessionStorage.setItem('tp',phone);$('#quien').textContent='Cliente de prueba: +'+phone;cargar()};
+if(clave){$('#clave').value=clave;entrar()}
+</script>
+</body>
+</html>

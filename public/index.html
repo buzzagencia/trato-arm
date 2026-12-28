@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trato · entorno de pruebas</title>
+<style>
+  :root{--verde:#0B4F3F;--tinta:#16201d;--gris:#5d6b66;--linea:#dfe5e2;--fondo:#f6f8f7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--fondo);color:var(--tinta)}
+  main{max-width:760px;margin:0 auto;padding:56px 20px}
+  h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+  p.sub{color:var(--gris);margin:0 0 32px;line-height:1.5}
+  .grid{display:grid;gap:14px}
+  a.card{display:block;background:#fff;border:1px solid var(--linea);border-radius:10px;padding:18px 20px;text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--verde)}
+  a.card b{display:block;font-size:17px;margin-bottom:4px;color:var(--verde)}
+  a.card span{color:var(--gris);font-size:14px;line-height:1.45}
+  .nota{margin-top:28px;font-size:13px;color:var(--gris);line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <h1>Trato <small style="font-weight:400;color:var(--gris)">por Buzz</small></h1>
+  <p class="sub">Entorno de pruebas. El servidor, el agente y las pantallas viven en esta misma dirección.</p>
+  <div class="grid">
+    <a class="card" href="/probar"><b>Consola de pruebas</b><span>Escribe como si fueras un cliente de Hotel Yemaya y mira cómo responde el agente de verdad (datos de prueba, sin enviar nada a WhatsApp).</span></a>
+    <a class="card" href="/demo"><b>Prototipo visual</b><span>El panel completo de Trato con datos de ejemplo: bandeja, pipeline, flujos, reportes. Usuario y clave: buzz / buzz.</span></a>
+    <a class="card" href="/health"><b>Estado del servidor</b><span>Responde {"ok":true} si el backend está vivo.</span></a>
+  </div>
+  <p class="nota">El prototipo visual todavía no está conectado al backend: usa datos de ejemplo. La consola de pruebas sí habla con el agente real.</p>
+</main>
+</body>
+</html>

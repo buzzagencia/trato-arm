@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trato: prototipo interactivo</title>
+<meta name="claude:search" content="Sitio de presentación y prototipo interactivo de Trato, un ARM, un CRM operado por un agente de IA, con bandeja de WhatsApp, pipeline de ventas, aprobaciones, panel del agente y base de conocimiento de marca. Se puede conversar como cliente, subir documentos y ver al agente responder, cotizar y escalar. Tambien se parece a un panel de atencion al cliente o inbox de ventas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F5F6;--nav:#FFFFFF;--s1:#FFFFFF;--s2:#EEF0F2;--ln:#E1E3E7;--ln2:#C9CDD4;--tx:#111318;--mu:#5A6270;--y:#0B4F3F;--yt:#FFFFFF;--acs:#ECEEF0;--ok:#1E8E5A;--wn:#C47F0A;--bad:#A12B20}
+*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,textarea,select{font-family:inherit;font-size:14px;color:var(--tx)}
+button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:flex;height:100vh;min-height:560px}
+.wm{font-weight:700;letter-spacing:-.04em;line-height:1;display:inline-flex;align-items:baseline}
+.wm i{display:inline-block;width:.2em;height:.2em;background:var(--y);margin-left:.06em}
+nav.side{flex:0 0 216px;background:var(--nav);border-right:1px solid var(--ln);padding:18px 10px 12px;display:flex;flex-direction:column;gap:16px;overflow:auto}
+.logo{padding:0 10px 6px;display:flex;align-items:baseline;gap:8px}
+.logo .wm{font-size:24px}
+.logo span{font-size:11px;color:var(--mu)}
+.ng{display:flex;flex-direction:column;gap:1px}
+.ngl{font-size:10.5px;font-weight:600;color:#7A8290;padding:8px 10px 4px;letter-spacing:.08em;text-transform:uppercase}
+.nv{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 10px;border-radius:4px;border:0;border-left:2px solid transparent;background:transparent;color:#2B3440;width:100%;text-align:left;font-weight:500}
+.nv:hover{background:var(--s2)}
+.nv.on{background:var(--acs);color:var(--tx);font-weight:600;border-left-color:var(--y)}
+.nv .bd{margin-left:auto;background:transparent;color:var(--mu);border:1px solid var(--ln2);border-radius:3px;padding:0 6px;font-size:11.5px;font-weight:600}
+.nv .bd.y{background:var(--tx);color:#fff;border-color:var(--tx)}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 8px;border-top:1px solid var(--ln);border-radius:0!important;border-left:0!important}
+.av{width:30px;height:30px;border-radius:3px;background:var(--tx);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;flex:none}
+.demo{font-size:11.5px;color:var(--mu);line-height:1.4;padding:0 8px}
+.lo{background:none;border:0;color:var(--mu);text-align:left;padding:2px 8px;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:0 24px;min-height:48px;border-bottom:1px solid var(--ln);background:var(--nav)}
+.pill{min-height:47px;padding:0 2px;margin-right:18px;border-radius:0;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--mu);font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.pill:hover{color:var(--tx)}
+.pill.on{color:var(--tx);font-weight:600;border-bottom-color:var(--tx)}
+.mono{width:18px;height:18px;border-radius:3px;color:#fff;font-size:10.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.st{display:flex;align-items:center;gap:8px;color:#2B3440}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.view{flex:1;min-height:0;overflow:auto;position:relative}
+.pad{padding:24px 28px;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:20px;font-weight:600;letter-spacing:-.015em}
+h2{margin:0;font-size:14.5px;font-weight:600}
+.sub{color:var(--mu);line-height:1.5}
+.btn{min-height:36px;padding:0 14px;border-radius:4px;border:1px solid var(--ln2);background:#fff;font-weight:500}
+.btn:hover{background:var(--s2)}
+.btn.p{background:var(--tx);color:#fff;border-color:var(--tx);font-weight:600}
+.btn.p:hover{background:#000}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+.btn.d{border-color:#DDB9B4;color:var(--bad);background:#fff}
+.btn.lg{min-height:46px;padding:0 22px;font-size:15px}
+.chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:3px;font-size:12px;font-weight:500;white-space:nowrap;background:#fff;border:1px solid var(--ln);color:#2B3440;--dc:#8A93A0}
+.chip::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--dc);margin-right:6px}
+.c-ag{--dc:var(--ok)}.c-hu{--dc:#2F6FDB}.c-al{--dc:var(--wn)}.c-rd{--dc:var(--bad);color:var(--bad)}
+.c-no{background:var(--s2);border-color:transparent;color:#3B4350}.c-no::before{display:none}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:6px;padding:16px}
+table.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid var(--ln);border-radius:6px;background:var(--s1)}
+.t th{padding:9px 14px;font-size:11px;letter-spacing:.07em;font-weight:600;color:#6B7381;text-align:left;border-bottom:1px solid var(--ln2);background:#FAFAFB;text-transform:uppercase}
+.t td,.t tbody th{padding:11px 14px;border-bottom:1px solid var(--ln);vertical-align:middle;line-height:1.4;text-align:left;font-weight:400}
+.t tbody th{font-weight:600;letter-spacing:0;font-size:14px;color:var(--tx);background:transparent;text-transform:none}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+.t tbody tr.clk{cursor:pointer}.t tbody tr.clk:hover td,.t tbody tr.clk:hover th{background:#FAFAFB}
+.small{font-size:12px;color:var(--mu);font-weight:400}
+input.in,textarea.in,select.in{width:100%;min-height:38px;padding:7px 10px;border-radius:4px;border:1px solid var(--ln2);background:#fff}
+textarea.in{resize:vertical;min-height:80px;line-height:1.4}
+input.in::placeholder,textarea.in::placeholder{color:#8A93A0}
+input.in:focus,textarea.in:focus,select.in:focus,.btn:focus-visible,.nv:focus-visible,.pill:focus-visible,.lk:focus-visible{outline:2px solid var(--y);outline-offset:1px}
+input[type=checkbox]{accent-color:var(--y);width:16px;height:16px}
+.tabs-row{display:flex;flex-wrap:wrap;gap:2px 0;align-items:center}
+.inbox{display:flex;height:100%;min-height:0}
+.lst{flex:0 0 296px;border-right:1px solid var(--ln);background:var(--nav);overflow:auto;display:flex;flex-direction:column}
+.cv{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:0;border-bottom:1px solid var(--ln);background:transparent;text-align:left;width:100%}
+.cv:hover{background:#FAFAFB}.cv.on{background:var(--acs);box-shadow:inset 2px 0 0 var(--y)}
+.cv .r{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cv .pv{color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.un{background:var(--tx);color:#fff;border-radius:3px;min-width:18px;height:18px;padding:0 5px;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.thr{flex:1;min-width:0;display:flex;flex-direction:column}
+.thh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:11px 20px;border-bottom:1px solid var(--ln);background:var(--nav)}
+.msgs{flex:1;min-height:0;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:70%;padding:8px 12px;border-radius:6px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.m small{display:block;margin-top:4px;font-size:11px;opacity:.65}
+.m.client{align-self:flex-start;background:#fff;border:1px solid var(--ln)}
+.m.agent{align-self:flex-end;background:#E6E9EC}
+.m.human{align-self:flex-end;background:#DCE5F4;color:#17305F}
+.m.system{align-self:center;background:transparent;border:1px solid #E3D3A8;color:#7F5208;font-size:12.5px;max-width:90%;background:#FBF6E8}
+.m.note{align-self:center;background:transparent;border:1px dashed var(--ln2);color:var(--mu);font-size:12.5px}
+.cmp{border-top:1px solid var(--ln);padding:12px 20px;display:flex;flex-direction:column;gap:10px;background:var(--nav)}
+.cmp .row{display:flex;gap:8px}
+.cmp .row input{flex:1}
+.demo-bar{background:#FBF6E8;border-top:1px dashed #D9C28A;padding:10px 20px;display:flex;flex-direction:column;gap:8px}
+.ctc{flex:0 0 280px;border-left:1px solid var(--ln);background:var(--nav);overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.kv{display:flex;flex-direction:column;gap:4px}
+.kv .k{font-size:10.5px;font-weight:600;letter-spacing:.07em;color:#6B7381;text-transform:uppercase}
+.typing{align-self:flex-end;color:var(--mu);font-size:13px}
+.bn{padding:8px 20px;background:#FBF6E8;border-bottom:1px solid #E3D3A8;color:#7F5208;font-size:13px}
+.kan{display:flex;gap:12px;align-items:flex-start;min-width:max-content}
+.zone{display:flex;flex-direction:column;gap:8px}
+.zl{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding-left:4px}
+.zc{display:flex;gap:10px}
+.col{width:230px;background:#EAECEF;border:1px solid transparent;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:240px}
+.col.ov{border-color:var(--y);background:#E2E6E9}
+.col h3{margin:0;font-size:13px;font-weight:600;display:flex;justify-content:space-between;padding:2px 4px}
+.dc{background:#fff;border:1px solid var(--ln);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:4px;cursor:grab}
+.dc:hover{border-color:var(--ln2)}
+.sed{display:flex;flex-direction:column;gap:6px;padding:2px 2px 6px}.addc{align-items:center;justify-content:center;color:var(--mu);border:1.5px dashed var(--ln2);background:transparent;min-height:120px;font-weight:500;cursor:pointer;width:170px}.addc:hover{color:var(--tx);border-color:var(--tx)}
+.sep{width:1px;background:var(--ln2);align-self:stretch}
+.ap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.ap .tx{flex:1 1 320px;display:flex;flex-direction:column;gap:6px}
+.ap .bt{display:flex;gap:8px;flex-wrap:wrap}
+.tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;min-height:72px;padding:12px;border-radius:6px;border:1px solid var(--ln);background:#fff}
+.tile:hover{border-color:var(--ln2)}.tile.on{border-color:var(--tx)}
+.kpi b{font-size:26px;font-weight:600;letter-spacing:-.025em;display:block;margin:2px 0}
+.wg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.s1{grid-column:span 1}.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
+.vb{display:flex;align-items:flex-end;gap:3px;height:140px}.vbc{flex:1;height:100%;display:flex;align-items:flex-end}.vbc i{display:block;width:100%;background:var(--tx);border-radius:1px 1px 0 0;min-height:2px}
+.hb{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;padding:5px 0}.bar{background:#E6E8EB;height:8px;border-radius:1px;overflow:hidden}.bar i{display:block;height:100%;background:var(--tx)}
+.ia{display:flex;gap:6px;flex-wrap:wrap}.wg .t td{white-space:nowrap}
+@media (max-width:1100px){.wg{grid-template-columns:repeat(2,minmax(0,1fr))}.s3,.s4{grid-column:span 2}}
+@media (max-width:700px){.wg{grid-template-columns:1fr}.s1,.s2,.s3,.s4{grid-column:span 1}}
+.fbw{position:absolute;inset:0;display:flex;flex-direction:column;height:100%;min-height:0}.fbt{padding:14px 24px;border-bottom:1px solid var(--ln);background:var(--nav);display:flex;flex-direction:column;gap:10px}
+.fbm{flex:1;min-height:0;display:flex}.fcv{flex:1;overflow:auto;padding:28px 24px 60px;display:flex;flex-direction:column;align-items:center;background-color:#EEF0F2;background-image:radial-gradient(#CDD2D9 1px,transparent 1px);background-size:20px 20px}
+.fpn{flex:0 0 320px;border-left:1px solid var(--ln);background:var(--nav);overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.cn{display:flex;flex-direction:column;align-items:center}.ln{width:2px;height:18px;background:#B8BFCA}.ln.s{height:12px}
+.pl{width:22px;height:22px;border-radius:3px;border:1px solid var(--ln2);background:#fff;color:var(--mu);font-size:15px;line-height:1;cursor:pointer;padding:0}.pl:hover{border-color:var(--tx);color:var(--tx)}
+.nd{width:270px;min-height:54px;text-align:left;background:#fff;border:1px solid var(--ln);border-left:4px solid #8A93A0;border-radius:4px;padding:9px 12px;display:flex;flex-direction:column;gap:2px;color:var(--tx);cursor:pointer}
+.nd:hover{border-color:var(--ln2)}
+.nd.on{border-color:var(--tx);box-shadow:0 0 0 1px var(--tx)}
+.nd.cw{border-left-color:#8A93A0}.nd.ct{border-left-color:var(--tx)}.nd.cm{border-left-color:#2F6FDB}.nd.cl{border-left-color:#B7791F}.nd.ca{border-left-color:var(--y)}
+.nk{font-size:10.5px;font-weight:600;letter-spacing:.07em;color:var(--mu)}.nt{font-size:14px;overflow-wrap:anywhere}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(480px,92vw);background:#fff;border:1px solid var(--ln2);border-radius:6px;padding:8px;margin:6px 0;box-shadow:0 8px 24px rgba(17,19,24,.10)}
+.pi{text-align:left;border:1px solid var(--ln);border-left:4px solid #8A93A0;border-radius:4px;background:#fff;color:var(--tx);padding:8px 10px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-height:56px}.pi span{font-size:12px;color:var(--mu)}.pi:hover{background:#FAFAFB}
+.pi.cw{border-left-color:#8A93A0}.pi.cm{border-left-color:#2F6FDB}.pi.cl{border-left-color:#B7791F}.pi.ca{border-left-color:var(--y)}.pi.ct{border-left-color:var(--tx)}
+.brs{display:flex;align-items:flex-start;justify-content:center}.br{position:relative;padding:0 14px;display:flex;flex-direction:column;align-items:center;min-width:300px}
+.br::before{content:'';position:absolute;top:0;height:2px;background:#B8BFCA;left:0;right:0}.br:first-child::before{left:50%}.br:last-child::before{right:50%}
+.br .bl{margin-top:14px}.fend{font-size:12px;color:var(--mu);border:1px dashed var(--ln2);border-radius:3px;padding:3px 10px;background:#fff}
+@media (max-width:900px){.fbm{flex-direction:column}.fpn{flex:none;border-left:0;border-top:1px solid var(--ln)}.br{min-width:0;padding:0 6px}.nd{width:min(270px,80vw)}.brs{justify-content:flex-start}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:#fff;padding:10px 16px;border-radius:4px;font-weight:500;max-width:90vw;display:none;z-index:9}
+.dz{border:1.5px dashed var(--ln2);border-radius:6px;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:#fff}
+.dz.ov{border-color:var(--y);background:var(--acs)}
+.two{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.two>.a{flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.two>.b{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.pn{border-color:#E3D3A8!important;background:#FBF6E8!important;color:#7F5208!important}
+.rl{margin:0;padding-left:16px;color:var(--mu);font-size:12.5px;line-height:1.6}
+/* sitio */
+.site{flex:1;height:100vh;overflow:auto;background:#fff;color:var(--tx)}
+.sw{max-width:1120px;margin:0 auto;padding:0 28px}
+.sh{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--ln)}
+.sh .sw{display:flex;align-items:center;gap:28px;height:60px}
+.sh .wm{font-size:26px}.sh .by{font-size:11.5px;color:var(--mu);margin-left:-18px}
+.lks{display:flex;gap:22px;margin-left:12px}
+.lk{background:none;border:0;color:var(--mu);font-weight:500;padding:0;min-height:36px}.lk:hover{color:var(--tx)}
+.hero{padding:76px 0 68px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.eb{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--y);font-weight:600}
+.hl{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:46px;line-height:1.1;letter-spacing:-.02em;margin:14px 0 18px}
+.lead{font-size:17px;line-height:1.6;color:#3B4350;max-width:540px;margin:0 0 26px}
+.sec{padding:68px 0;border-top:1px solid var(--ln)}
+.sn{font-size:11.5px;letter-spacing:.1em;color:var(--mu);font-weight:600;text-transform:uppercase}
+.sh2{font-family:'Source Serif 4',Georgia,serif;font-size:31px;font-weight:500;line-height:1.18;margin:10px 0 32px;letter-spacing:-.015em;max-width:680px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.cols3 h3,.mods h3{font-size:16px;margin:0 0 6px;font-weight:600}
+.cols3 p,.mods p{margin:0;color:#3B4350;line-height:1.6}
+.stp{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;list-style:none;padding:0;margin:0;counter-reset:s}
+.stp li{counter-increment:s;border-top:2px solid var(--tx);padding-top:12px}
+.stp li::before{content:'0' counter(s);font-family:'Source Serif 4',Georgia,serif;font-size:22px;display:block;margin-bottom:8px}
+.stp b{display:block;margin-bottom:4px}.stp span{color:#3B4350;line-height:1.55;font-size:13.5px;display:block}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--ln)}
+.mods>div{padding:20px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);margin:0 -1px -1px 0}
+.mods h3{font-size:15px}
+.mock{border:1px solid var(--ln2);border-radius:6px;background:var(--bg);display:flex;flex-direction:column}
+.mock .mh{padding:10px 14px;border-bottom:1px solid var(--ln);background:#fff;display:flex;justify-content:space-between;font-size:13px;border-radius:6px 6px 0 0}
+.mock .mb{padding:14px;display:flex;flex-direction:column;gap:8px}
+.cnv{display:flex;flex-wrap:wrap;gap:8px 28px;padding:18px 0;border-top:1px solid var(--ln);color:var(--mu);font-weight:500;font-size:13.5px}
+.cnv b{color:var(--tx)}
+.foot{background:var(--tx);color:#E7E9EC;padding:60px 0}
+.foot .sh2{color:#fff;margin-bottom:18px}
+.foot .btn.p{background:#fff;color:var(--tx);border-color:#fff}
+.foot a{color:#fff}
+.lgw{display:grid;grid-template-columns:1fr 1fr;min-height:100vh;width:100%;height:100vh;overflow:auto}
+.lgl{display:flex;flex-direction:column;justify-content:center;padding:48px 72px;gap:16px;background:#fff}
+.lgl .wm{font-size:34px}
+.lgr{background:var(--tx);color:#D9DCE1;padding:72px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.lgr h2{color:#fff;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:26px;line-height:1.2}
+.lgr li{margin:6px 0;line-height:1.5}
+.err{color:var(--bad);font-size:13px}
+@media (max-width:1100px){.ctc{display:none}}
+@media (max-width:900px){.hero,.cols3,.lgw,.cols3x{grid-template-columns:1fr!important}.stp{grid-template-columns:1fr 1fr}.mods{grid-template-columns:1fr 1fr}.hl{font-size:36px}.lks{display:none}.lgl,.lgr{padding:32px 24px}}
+@media (max-width:820px){
+ #app{flex-direction:column;height:auto;min-height:100vh}
+ nav.side{flex:none;flex-direction:row;overflow-x:auto;padding:8px;align-items:center;border-right:0;border-bottom:1px solid var(--ln)}
+ nav.side .ng{flex-direction:row}.ngl{display:none}
+ nav.side .nv{width:auto;white-space:nowrap}.me,.demo,.logo span,.lo{display:none}
+ .inbox{flex-direction:column;height:auto}.lst{flex:none;max-height:240px;border-right:0;border-bottom:1px solid var(--ln)}
+ .msgs{min-height:320px}
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ---------- utilidades ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const STOP=new Set('para como esta este esos esas con por los las del una uno unos unas que son tiene tienen hay cual cuales cuanto cuanta cuantos desde hasta sobre entre donde quiero quisiera puedo pueden favor buenas buenos hola gracias'.split(' '));
+const stems=s=>new Set(norm(s).replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.slice(0,5)));
+const nowT=()=>new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hour12:false});
+const money=n=>'S/ '+Number(n).toLocaleString('es-PE');
+let uid=100;const nid=p=>p+(++uid);
+const DEFSTG=[{id:'s1',name:'Nuevo',zone:'a',role:'nuevo'},{id:'s2',name:'Calificado',zone:'a',role:'calif'},{id:'s3',name:'Cotizado',zone:'a',role:''},{id:'s4',name:'Pago pendiente',zone:'a',role:'pago'},{id:'s5',name:'Por verificar',zone:'h',role:'verif'},{id:'s6',name:'Pagado',zone:'h',role:'pagado'},{id:'s7',name:'Entregado',zone:'h',role:''}];
+const ROLETXT={nuevo:'Entrada de conversaciones nuevas',calif:'El agente ya respondió con datos',pago:'Aquí se crea el link de pago',verif:'Comprobante por revisar (Yape, transferencia)',pagado:'Pago confirmado: cuenta como venta'};
+const ST=()=>B().stages.map(s=>[s.name,s.zone]);
+const SR=(role,b)=>{b=b||B();const s=b.stages.find(x=>x.role===role);return s?s.name:''};
+function refStage(b,old,nw){
+ b.alias=b.alias||{};Object.keys(b.alias).forEach(k=>{if(b.alias[k]===old)b.alias[k]=nw});b.alias[old]=nw;
+ const walk=l=>l.forEach(n=>{if(n.k==='stage'&&n.v===old)n.v=nw;if(n.k==='cond'){walk(n.yes);walk(n.no)}});
+ b.flows.forEach(f=>{if(f.trig==='etapa'&&f.tv===old)f.tv=nw;walk(f.steps)});
+ b.custom.forEach(a=>{if(a.stage===old)a.stage=nw});
+}
+const CORE=[
+ ['answer_kb','Responder con la base de conocimiento','auto','Solo con información cargada'],
+ ['send_quote','Enviar cotización','auto','Precios tomados del catálogo'],
+ ['apply_discount','Aplicar descuento','auto','Hasta el tope indicado'],
+ ['payment_link','Generar link de pago','auto','Mercado Pago, solo en modo prueba'],
+ ['send_media','Enviar fotos, catálogo o archivos','auto','Solo los cargados en Fuentes'],
+ ['update_contact','Actualizar datos del contacto','auto','Nombre, correo e intereses'],
+ ['add_tag','Etiquetar contactos','auto','Solo etiquetas ya creadas'],
+ ['move_stage','Mover negocios hasta Pago pendiente','auto','Nunca a Pagado'],
+ ['create_task','Crear tareas para el equipo','auto','Con responsable sugerido'],
+ ['schedule_followup','Programar seguimientos','auto','Máximo 3 por contacto'],
+ ['escalate','Escalar a una persona','auto','Siempre permitido'],
+ ['send_broadcast','Enviar difusiones','approval','Solo contactos con consentimiento'],
+ ['edit_pipeline','Editar etapas del pipeline','approval','Aprueba un administrador'],
+ ['export_data','Exportar contactos','approval','Queda en el registro'],
+ ['mark_paid','Marcar un pago como aprobado','forbidden','Lo confirma Mercado Pago o una persona'],
+ ['refund','Reembolsar pagos','forbidden','Solo una persona'],
+ ['delete_contact','Eliminar contactos o conversaciones','forbidden','Solo administradores']
+].map(a=>({k:a[0],label:a[1],mode:a[2],note:a[3]}));
+const ACTIONS=CORE;
+const R=(k,label,mode,kw,reply,x)=>Object.assign({k,label,mode,kw,reply},x||{});
+const RUBROS={
+ hoteleria:{label:'Hotelería y turismo',acts:[
+  R('check_avail','Consultar disponibilidad de fechas','approval','disponib|cupo|hay habitacion|fechas libres','Reviso la disponibilidad en el calendario y te confirmo en breve.',{appr:'Confirmar disponibilidad'}),
+  R('tentative','Crear reserva tentativa por 24 horas','auto','apartar|separar|reserva tentativa','Listo, dejé tu reserva tentativa por 24 horas. Para confirmarla se necesita el adelanto.',{stage:'Cotizado'}),
+  R('photos','Enviar fotos de habitaciones y áreas','auto','foto|imagen|como es la','📷 Te envío las fotos de las habitaciones.'),
+  R('extras','Ofrecer extras (traslado, cena, spa)','auto','traslado|spa|cena|extra|romantic','Podemos sumar extras a tu estadía, como traslado o cena romántica. ¿Los incluyo en la cotización?'),
+  R('guest','Pedir datos de los huéspedes','auto','datos|dni|documento de identidad','Para completar la reserva necesito el nombre completo y el documento de cada huésped.'),
+  R('arrival','Enviar ubicación e indicaciones de llegada','auto','como llego|como llegar|ubicacion|direccion','Te comparto la ubicación y las indicaciones para llegar.'),
+  R('group','Cotizar grupos y eventos','approval','grupo|evento|matrimonio|boda|cumpleanos','Para grupos y eventos preparamos una cotización especial. La revisa el equipo y te la enviamos hoy.',{appr:'Cotización de grupo o evento',tag:'Grupo'})]},
+ marketing:{label:'Agencia de marketing y servicios',acts:[
+  R('call','Agendar llamada de diagnóstico','auto','llamada|reunion|agendar|diagnostico|cita','Con gusto. Te propongo una llamada de diagnóstico de 20 minutos. ¿Qué día y hora te quedan mejor?',{stage:'Calificado'}),
+  R('budget','Calificar inversión mensual en anuncios','auto','cuanto invertir|inversion|presupuesto de ads|pauta','Para recomendarte un plan necesito saber cuánto planeas invertir al mes en anuncios.'),
+  R('proposal','Enviar propuesta comercial','approval','propuesta|presupuesto|cotizacion','Armo la propuesta con lo que me cuentas. La revisa el equipo y te la enviamos hoy.',{appr:'Propuesta comercial'}),
+  R('portfolio','Enviar portafolio y casos de éxito','auto','portafolio|casos|trabajos|ejemplos|resultados','Te comparto casos de clientes de tu rubro y sus resultados.'),
+  R('audit','Ofrecer auditoría gratuita','auto','auditoria|revisar mi|mi pagina|mi cuenta','Podemos hacer una auditoría breve de tu cuenta. Pásame el enlace de tu página o tu usuario.',{tag:'Auditoría'})]},
+ retail:{label:'Tienda y comercio',acts:[
+  R('stock','Consultar stock, tallas y colores','auto','stock|talla|color|disponible','Reviso el stock de ese producto y te confirmo la talla y el color.'),
+  R('shipping','Calcular costo y tiempo de envío','auto','envio|delivery|despacho','El envío se calcula según tu distrito. ¿A qué distrito lo enviamos?'),
+  R('tracking','Consultar estado de un pedido','auto','pedido|seguimiento|tracking','Dame tu número de pedido y te cuento en qué estado está.'),
+  R('catalog','Enviar catálogo','auto','catalogo|modelos','Te envío el catálogo con los modelos disponibles.'),
+  R('returns','Gestionar cambios y devoluciones','approval','cambio|devolucion|reclamo','Lamento el inconveniente. El equipo revisa tu caso y te responde hoy.',{appr:'Cambio o devolución'})]},
+ salud:{label:'Salud y bienestar',acts:[
+  R('appt','Agendar cita','auto','cita|turno|agendar','Con gusto. ¿Qué día y en qué horario prefieres tu cita?',{stage:'Calificado'}),
+  R('resched','Reprogramar o cancelar citas','approval','reprogramar|cancelar','Anoto tu pedido. El equipo confirma el nuevo horario contigo.',{appr:'Reprogramar o cancelar cita'}),
+  R('prep','Enviar indicaciones previas a la cita','auto','indicaciones|preparar|ayuno','Te envío las indicaciones para llegar preparado a tu cita.')]},
+ inmobiliaria:{label:'Inmobiliaria',acts:[
+  R('visit','Agendar visita al proyecto','auto','visita|conocer el|ver el','Te agendo una visita. ¿Qué día y hora te vienen bien?',{stage:'Calificado'}),
+  R('brochure','Enviar brochure, planos y precios','auto','brochure|plano|ficha','Te envío el brochure con planos y áreas disponibles.'),
+  R('finance','Simular financiamiento','approval','financiamiento|credito|cuota|hipotec','Preparo una simulación con las cuotas. La revisa el asesor y te la enviamos.',{appr:'Simulación de financiamiento'})]},
+ restaurante:{label:'Restaurante y delivery',acts:[
+  R('menu','Enviar carta y promociones','auto','carta|menu|platos|promo','Te envío nuestra carta y las promociones de la semana.'),
+  R('table','Reservar mesa','auto','mesa','Te separo la mesa. ¿Para cuántas personas y a qué hora?'),
+  R('order','Tomar pedido de delivery','auto','delivery|pedir|domicilio','Anoto tu pedido. ¿Qué platos quieres y a qué dirección lo llevamos?'),
+  R('events','Cotizar eventos privados','approval','salon|evento|cumpleanos','Para eventos preparamos una propuesta. El equipo te la envía hoy.',{appr:'Evento privado'})]},
+ educacion:{label:'Educación y cursos',acts:[
+  R('syllabus','Enviar temario, horarios y precios','auto','temario|horario|malla|clases','Te envío el temario y los horarios disponibles.'),
+  R('trial','Agendar clase de prueba','auto','prueba|demo','Con gusto. ¿Qué día quieres tu clase de prueba?',{stage:'Calificado'}),
+  R('enroll','Iniciar matrícula','auto','matricula|inscrib|inscripcion','Para iniciar la matrícula necesito tu nombre completo y tu correo.'),
+  R('beca','Evaluar becas y descuentos especiales','approval','beca','Reviso si calificas. El equipo te confirma hoy.',{appr:'Evaluación de beca'})]}
+};
+const MODE={auto:['Automático','c-ag'],approval:['Aprobación','c-al'],forbidden:['Prohibido','c-rd']};
+const COST=0.23;
+const SEGS=[['Clientes anteriores',214],['Leads sin respuesta hace 7 días',38],['Cotizados sin pago',12],['Todos los contactos con consentimiento',480]];
+const ROLES=['Administrador','Supervisor','Agente humano','Solo lectura'];
+const PLANS=[['Inicio',60,300],['Ventas',150,1000],['Pro',350,3000]];
+const CHS=[['wa','WhatsApp Business (Cloud API)','Canal principal de ventas y atención. Cada marca usa su propio número.','Conectar con Facebook','+51 900 000 000 (número de prueba)'],
+ ['ig','Instagram','Mensajes directos de la cuenta profesional de la marca.','Conectar con Facebook','@cuenta_demo'],
+ ['fb','Facebook Messenger','Mensajes de la página de la marca.','Conectar con Facebook','Página demo'],
+ ['tt','TikTok Business Messaging','Mensajes directos a la cuenta de empresa de la marca.','Conectar cuenta de TikTok','@cuenta_demo'],
+ ['ads','Meta Ads','Leads de formularios y eventos de conversión de ventas.','Conectar con Facebook','Cuenta publicitaria demo'],
+ ['mp','Mercado Pago','Cobros y confirmación de pagos por webhook.','Conectar','Aplicación de prueba'],
+ ['gc','Google Calendar','Citas, visitas y disponibilidad.','Conectar','calendario@demo'],
+ ['gd','Google Drive','Importar documentos a Fuentes de conocimiento.','Conectar','Carpeta demo'],
+ ['web','Formulario y chat web','WordPress de Buzz y landing pages que envían leads al pipeline.','Ver código para pegar','Sitio demo'],
+ ['api','API y webhooks','Conectar otras herramientas con llaves propias.','Crear llave','Llave creada']];
+const allActs=b=>CORE.concat(RUBROS[b.rubro].acts,b.custom);
+const modeOf=(b,a)=>b.policies[a.k]||a.mode;
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function rubroAct(b,c,n,text){
+ for(const a of RUBROS[b.rubro].acts.concat(b.custom)){
+  if(!a.kw)continue;let re;try{re=new RegExp(a.kw)}catch(e){continue}
+  if(!re.test(n))continue;
+  const m=modeOf(b,a);
+  if(m==='forbidden'){say(c,'agent','Eso lo gestiona una persona del equipo. Te comunico con ellos.');log(a.k,'Bloqueado por política, '+c.name,b);return true}
+  say(c,'agent',a.reply||('Hecho: '+a.label+'.'));
+  {const tg=(b.alias&&b.alias[a.stage])||a.stage;if(tg&&ST().some(s=>s[0]===tg&&s[1]==='a'))setStage(c.id,tg,'agent')}
+  if(a.tag&&!c.tags.includes(a.tag))c.tags.push(a.tag);
+  if(m==='approval'){b.appr.unshift({id:nid('a'),type:'action',cid:c.id,st:'p',title:a.appr||a.label,det:c.name+' escribió: "'+text.slice(0,80)+'"'});toast('El agente pidió aprobación: '+(a.appr||a.label))}
+  log(a.k,(m==='approval'?'Pide aprobación, ':'')+c.name,b);return true;
+ }
+ return false;
+}
+/* ---------- ventas, personas y reglas ---------- */
+const TODAY='2026-12-22';
+const dAgo=n=>{const d=new Date(TODAY+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10)};
+const ageOf=s=>Math.round((new Date(TODAY+'T12:00:00Z')-new Date(s+'T12:00:00Z'))/864e5);
+const CANALES={'wa-agente':'WhatsApp (agente)','wa-equipo':'WhatsApp (equipo)',tienda:'Tienda online',reservas:'Web de reservas',manual:'Registro manual',erp:'Importada del ERP'};
+const CLOSER={agente:'Agente',equipo:'Equipo',web:'Sin conversación'};
+const MOTIVOS={escalado:'El agente escaló la conversación',pago:'Pago confirmado',verificacion:'Comprobante por verificar',aprobacion:'Acción que requiere aprobación',manual:'Tomada a mano'};
+const METS=[['monto','Total vendido'],['n','Número de ventas'],['ticket','Ticket promedio'],['pct_agente','% cerradas por el agente'],['clientes','Clientes distintos']];
+const DIMS=[['dia','Día'],['canal','Canal'],['origen','Origen'],['prod','Producto'],['closer','Quién cerró'],['pago','Forma de pago']];
+const PST={Lead:'c-no',Cliente:'c-ag',Recurrente:'c-hu',Inactivo:'c-al'};
+function rng(seed){let x=seed;return()=>{x=(x*1664525+1013904223)%4294967296;return x/4294967296}}
+function fsales(b,per,canal,origen,off){off=off||0;return b.sales.filter(s=>{const a=ageOf(s.date);return a>=off&&a<per+off&&(!canal||canal==='all'||s.canal===canal)&&(!origen||origen==='all'||s.origen===origen)})}
+function metric(l,m){const n=l.length,sum=l.reduce((a,s)=>a+s.monto,0);if(m==='monto')return sum;if(m==='n')return n;if(m==='ticket')return n?Math.round(sum/n):0;if(m==='pct_agente')return n?Math.round(l.filter(s=>s.closer==='agente').length/n*100):0;if(m==='clientes')return new Set(l.map(s=>s.pid)).size;return 0}
+const fmtM=(m,v)=>(m==='monto'||m==='ticket')?money(v):m==='pct_agente'?v+'%':String(v);
+function groupBy(l,by,m,per){
+ let keys=[],get;
+ if(by==='dia'){const wk=per>31,nb=wk?Math.ceil(per/7):per;for(let i=nb-1;i>=0;i--)keys.push(wk?'S'+i:dAgo(i));get=s=>{const a=ageOf(s.date);return wk?'S'+Math.floor(a/7):dAgo(a)}}
+ else{get=s=>by==='canal'?CANALES[s.canal]:by==='closer'?CLOSER[s.closer]:s[by];const set=[];l.forEach(s=>{const k=get(s);if(!set.includes(k))set.push(k)});keys=set}
+ const out=keys.map(k=>({k,v:metric(l.filter(s=>get(s)===k),m)}));
+ if(by!=='dia')out.sort((a,b)=>b.v-a.v);
+ return out;
+}
+function pstat(b,p){const l=b.sales.filter(s=>s.pid===p.id);if(!l.length)return 'Lead';if(Math.min(...l.map(s=>ageOf(s.date)))>120)return 'Inactivo';return l.length>1?'Recurrente':'Cliente'}
+function addSale(b,o){const s=Object.assign({id:nid('s'),date:TODAY,erp:false},o);const p=b.ppl.find(x=>x.id===s.pid);if(p)s.name=p.name;b.sales.unshift(s);return s}
+function genData(b,key){
+ const R=rng(key==='yemaya'?7:19);
+ const names=['Ana Torres','Luis Quispe','María Flores','Jorge Díaz','Rosa Vargas','Carlos Rojas','Elena Paredes','Pedro Salazar','Lucía Campos','Miguel Ríos','Sofía Herrera','Andrés Medina','Paola Castillo','Raúl Vega','Karen Soto','Iván Núñez','Daniela Ortiz','Marco León','Patricia Luna','Hugo Cabrera','Valeria Mora','Diego Paz','Natalia Ruiz','Renzo Chávez'];
+ const prods=key==='yemaya'?[['Suite 2 noches',1240],['Suite 3 noches',1860],['Doble 2 noches',720],['Doble 3 noches',1050],['Paquete pareja',1500],['Grupo 6 personas',2400]]:[['Plan Inicio',600],['Plan Ventas',1500],['Auditoría',400]];
+ const canales=key==='yemaya'?[['wa-agente',45],['wa-equipo',20],['reservas',28],['manual',7]]:[['wa-agente',50],['wa-equipo',35],['manual',15]];
+ const origs=key==='yemaya'?[['Meta Ads: Verano 2027',30],['Meta Ads: Parejas',20],['Google Ads',15],['Orgánico',15],['Referido',12],['Directo',8]]:[['Meta Ads: Captación',40],['Orgánico',25],['Referido',25],['Directo',10]];
+ const pick=l=>{let t=R()*l.reduce((a,x)=>a+x[1],0);for(const x of l){t-=x[1];if(t<=0)return x[0]}return l[0][0]};
+ b.spend=key==='yemaya'?{'Meta Ads: Verano 2027':2600,'Meta Ads: Parejas':1400,'Google Ads':900}:{'Meta Ads: Captación':700};
+ b.ppl=b.convs.map(c=>({id:'p_'+c.id,name:c.name,phone:c.phone,mail:'',doc:'',erp:'',tags:c.tags.slice()}));
+ const oc=key==='yemaya'?['Meta Ads: Verano 2027','Meta Ads: Parejas','Referido','Google Ads']:['Meta Ads: Captación','Orgánico'];
+ b.convs.forEach((c,i)=>{c.pid='p_'+c.id;c.origen=oc[i%oc.length];c.prod=prods[i%prods.length][0]});
+ b.sales=[];const n=key==='yemaya'?64:20;
+ for(let i=0;i<n;i++){
+  const pr=prods[Math.floor(R()*prods.length)];let p;
+  if(b.ppl.length>b.convs.length&&R()<0.3)p=b.ppl[b.convs.length+Math.floor(R()*(b.ppl.length-b.convs.length))];
+  else{const nm=names[Math.floor(R()*names.length)];p=b.ppl.find(x=>x.name===nm);if(!p){p={id:'p'+(b.ppl.length+1)+key[0],name:nm,phone:'+51 9'+String(Math.floor(R()*1e8)).padStart(8,'0'),mail:'',doc:String(Math.floor(40000000+R()*5e7)),erp:'C'+(b.ppl.length+100),tags:[]};b.ppl.push(p)}}
+  const can=pick(canales);
+  b.sales.push({id:'s'+key[0]+i,date:dAgo(Math.floor(R()*R()*90)),pid:p.id,name:p.name,canal:can,prod:pr[0],monto:pr[1],origen:pick(origs),closer:can==='wa-agente'?'agente':can==='reservas'?'web':'equipo',pago:can==='reservas'?'Tarjeta web':can==='manual'?'Efectivo':(R()<0.7?'Mercado Pago':'Yape'),erp:R()<0.7});
+ }
+ b.sales.sort((x,y)=>y.date.localeCompare(x.date));
+ b.sv={canal:'all',origen:'all',per:30};b.saleSel=null;b.vende=[];b.setup={agent:false,tested:false};b.erp={sys:'Odoo',via:'',dir1:true,dir2:false,hook:false};b.migrated=0;
+ b.rep={per:30,canal:'all',origen:'all',edit:false,items:[
+  {id:'w1',type:'kpi',title:'Total vendido',m:'monto',size:1},{id:'w2',type:'kpi',title:'Ventas',m:'n',size:1},{id:'w3',type:'kpi',title:'Ticket promedio',m:'ticket',size:1},{id:'w4',type:'kpi',title:'Cerradas por el agente',m:'pct_agente',size:1},
+  {id:'w5',type:'chart',title:'Ventas por día',m:'monto',by:'dia',view:'barras',size:2},{id:'w6',type:'chart',title:'Ventas por canal',m:'monto',by:'canal',view:'barras',size:2},
+  {id:'w7',type:'roi',title:'Origen y costo por venta',size:4},{id:'w8',type:'embudo',title:'Embudo de ventas',size:2},
+  {id:'w9',type:'status',title:'Estado de los contactos',size:1},{id:'w10',type:'calidad',title:'Calidad del agente',size:1},{id:'w11',type:'costos',title:'Costos frente a ventas',size:2}]};
+ b.asig={modo:'reparto',sla:15,fuera:'agente',rr:{},equipos:[{id:'t1',name:'Ventas',m:['Angel Maco','Diego']},{id:'t2',name:'Verificación de pagos',m:['Diego']}],reglas:[{id:'r1',motivo:'verificacion',eq:'t2'},{id:'r2',motivo:'escalado',eq:'t1'},{id:'r3',motivo:'pago',eq:'t1'},{id:'r4',motivo:'aprobacion',eq:'t1'}]};
+ b.snips=[['Saludo','Hola, gracias por escribir. ¿En qué puedo ayudarte?'],['Datos de pago','Puedes pagar con tarjeta desde el link, o por Yape. Si usas Yape, envíame la captura.'],['Despedida','Gracias por tu compra. Quedamos atentos a lo que necesites.']];
+ b.flowSel='f1';b.flows=[
+  {id:'f1',name:'Seguimiento de cotización',on:true,trig:'etapa',tv:'Cotizado',steps:[{id:'n1',k:'esperar',v:'24 horas'},{id:'n2',k:'msg',v:'Hola, ¿pudiste revisar la cotización? Si quieres, te envío el link de pago.'},{id:'n3',k:'esperar',v:'24 horas'},{id:'n4',k:'cond',yes:[{id:'n5',k:'ia',v:''}],no:[{id:'n6',k:'tag',v:'Sin respuesta'},{id:'n7',k:'asig',v:'Ventas'}]}]},
+  {id:'f2',name:'Bienvenida tras el pago',on:true,trig:'pago',tv:'',steps:[{id:'n8',k:'msg',v:'¡Gracias por tu compra! Una persona del equipo te contactará hoy para coordinar los detalles.'},{id:'n9',k:'tarea',v:'Llamar al cliente en las próximas 2 horas'}]}];
+ b.dups=[];b.dpl=0;
+}
+function rubroAssign(){}
+function assign(b,c,mot){
+ const A=b.asig,rule=A.reglas.find(r=>r.motivo===mot),team=rule&&A.equipos.find(t=>t.id===rule.eq);
+ if(A.modo==='manual'||!team||!team.m.length){c.owner=null;say(c,'note','Sin asignar: queda en la cola del equipo ('+MOTIVOS[mot]+').');return}
+ let who;
+ if(A.modo==='carga'){const cnt=m=>b.convs.filter(x=>x.owner===m&&x.handler==='human').length;who=team.m.slice().sort((x,y)=>cnt(x)-cnt(y))[0]}
+ else{A.rr[team.id]=(A.rr[team.id]||0)+1;who=team.m[(A.rr[team.id]-1)%team.m.length]}
+ c.owner=who;say(c,'note','Asignada a '+who+' (equipo '+team.name+'): '+MOTIVOS[mot]+'.');log('asignar_conversacion',c.name+' → '+who,b);
+}
+function notify(t){try{if(S.acct.notif.desk&&typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('Trato',{body:t})}catch(e){}}
+/* ---------- importador (CSV) ---------- */
+function csvParse(t){const rows=[];let row=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','||ch===';'){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[]}else c+=ch}row.push(c);if(row.some(x=>x.trim()!==''))rows.push(row);return rows}
+const MIGF=[['nombre','Nombre'],['telefono','Teléfono'],['correo','Correo'],['documento','DNI o RUC'],['etiquetas','Etiquetas']];
+const ERPF=[['fecha','Fecha'],['cliente','Cliente'],['documento','DNI o RUC'],['telefono','Teléfono'],['correo','Correo'],['producto','Producto'],['monto','Monto']];
+const SYN={nombre:'nombre|name|cliente|contact',telefono:'tel|phone|celular|whatsapp|movil',correo:'mail|correo|email',documento:'dni|ruc|doc',etiquetas:'tag|etiqueta',fecha:'fecha|date',cliente:'cliente|nombre|name',producto:'prod|item|descrip|servicio',monto:'monto|total|importe|amount|precio'};
+const SAMPLE={mig:'Nombre,Teléfono,Correo,Etiquetas\nAna Torres,+51 987 111 222,ana@ejemplo.com,Pareja\nMarta Gil,+51 955 000 111,marta@ejemplo.com,Familia\nCarla Mendoza,+51 987 654 321,,Febrero\nOscar Prada,+51 944 321 000,oscar@ejemplo.com,Grupo\nTeléfono mal,12,,',
+ erp:'Fecha,Cliente,DNI,Teléfono,Correo,Producto,Total\n2026-12-20,Carla Mendoza,,+51 987 654 321,,Suite 3 noches,1860\n2026-12-19,Luis Quispe,45123789,,,Doble 2 noches,720\n2026-12-18,Rosa Vargas,41234567,+51 911 222 333,rosa@ejemplo.com,Paquete pareja,1500\n2026-12-17,Carla M. Mendoza,,+51 900 111 222,carla.m@ejemplo.com,Suite 2 noches,1240\n2026-12-16,Cliente Nuevo,70123456,+51 944 555 666,,Doble 3 noches,1050'};
+function setImp(kind,text,name){
+ const rows=csvParse(text);if(rows.length<2){toast('El archivo no tiene filas');return}
+ const head=rows[0].map(h=>h.trim()),fields=kind==='mig'?MIGF:ERPF,map={};
+ fields.forEach(f=>{const re=new RegExp(SYN[f[0]]);const i=head.findIndex(h=>re.test(norm(h)));map[f[0]]=i>=0?String(i):''});
+ S.imp={kind,name,head,rows:rows.slice(1),map,res:null};render();
+}
+const impGet=(row,f)=>{const m=S.imp.map[f];return m===''||m===undefined?'':String(row[+m]||'').trim()};
+const dig=s=>String(s||'').replace(/\D/g,'').slice(-9);
+function matchPerson(b,r){
+ if(r.doc){const p=b.ppl.find(x=>x.doc&&x.doc===r.doc);if(p)return{p,how:'doc'}}
+ if(dig(r.phone).length>=9){const p=b.ppl.find(x=>dig(x.phone)===dig(r.phone));if(p)return{p,how:'tel'}}
+ if(r.mail){const p=b.ppl.find(x=>x.mail&&x.mail.toLowerCase()===r.mail.toLowerCase());if(p)return{p,how:'mail'}}
+ const t=norm(r.name).split(/\s+/).filter(Boolean);
+ if(t.length){const p=b.ppl.find(x=>{const u=norm(x.name).split(/\s+/);return u[u.length-1]===t[t.length-1]&&u[0][0]===t[0][0]});if(p)return{p,how:'dup'}}
+ return null;
+}
+function runImp(){
+ const b=B(),I=S.imp,res={unidas:0,nuevas:0,revisar:0,invalidas:0,ids:[],pids:[],dids:[]};
+ I.rows.forEach(row=>{
+  if(I.kind==='mig'){
+   const r={name:impGet(row,'nombre'),phone:impGet(row,'telefono'),mail:impGet(row,'correo'),doc:impGet(row,'documento')},tags=impGet(row,'etiquetas').split(/[|,]/).map(x=>x.trim()).filter(Boolean);
+   if(!r.name||(r.phone&&dig(r.phone).length<9)||(!r.phone&&!r.mail)){res.invalidas++;return}
+   const m=matchPerson(b,r);
+   if(m&&m.how!=='dup'){const p=m.p;if(!p.mail&&r.mail)p.mail=r.mail;if(!p.doc&&r.doc)p.doc=r.doc;tags.forEach(t=>{if(!p.tags.includes(t))p.tags.push(t)});res.unidas++}
+   else{const p={id:nid('p'),name:r.name,phone:r.phone,mail:r.mail,doc:r.doc,erp:'',tags:tags.concat(['Importado']),imp:true};b.ppl.push(p);res.pids.push(p.id);res.nuevas++}
+  }else{
+   const r={name:impGet(row,'cliente'),phone:impGet(row,'telefono'),mail:impGet(row,'correo'),doc:impGet(row,'documento')},monto=parseFloat(impGet(row,'monto').replace(',','.')),date=impGet(row,'fecha')||TODAY,prod=impGet(row,'producto')||'Venta del ERP';
+   if(!r.name||!(monto>0)||!/^\d{4}-\d{2}-\d{2}$/.test(date)){res.invalidas++;return}
+   const m=matchPerson(b,r),base={date,canal:'erp',prod,monto:Math.round(monto),origen:'Directo',closer:'web',pago:'Registrada en el ERP',erp:true};
+   if(m&&m.how!=='dup'){const p=m.p;if(!p.mail&&r.mail)p.mail=r.mail;if(!p.doc&&r.doc)p.doc=r.doc;if(!p.erp)p.erp='C'+(b.ppl.length+100);const s=addSale(b,Object.assign(base,{pid:p.id}));res.ids.push(s.id);res.unidas++}
+   else if(m){const d={id:nid('dp'),pid:m.p.id,row:Object.assign({},r,base),why:'Nombre parecido y sin dato que lo confirme ('+(r.phone?'otro teléfono':'sin teléfono')+')'};b.dups.push(d);res.dids.push(d.id);res.revisar++}
+   else{const p={id:nid('p'),name:r.name,phone:r.phone,mail:r.mail,doc:r.doc,erp:'C'+(b.ppl.length+100),tags:['Importado'],imp:true};b.ppl.push(p);res.pids.push(p.id);const s=addSale(b,Object.assign(base,{pid:p.id}));res.ids.push(s.id);res.nuevas++}
+  }
+ });
+ I.res=res;if(I.kind==='mig')b.migrated+=res.unidas+res.nuevas;
+ log(I.kind==='mig'?'migracion':'importar_ventas',I.name+': '+res.unidas+' unidas, '+res.nuevas+' nuevas, '+res.revisar+' por revisar, '+res.invalidas+' inválidas',b);toast('Importación lista');render();
+}
+function readImp(f,kind){if(!f)return;const r=new FileReader();r.onload=()=>setImp(kind,String(r.result),f.name);r.readAsText(f)}
+
+function decorate(bs){
+ const ch=()=>Object.fromEntries(CHS.map(c=>[c[0],{on:false,det:''}]));
+ bs.yemaya.rubro='hoteleria';bs.masig.rubro='marketing';
+ Object.values(bs).forEach(b=>{b.stages=DEFSTG.map(x=>Object.assign({},x));b.custom=[];b.ch=ch();b.limit=250;b.tpls=[
+  {name:'temporada_febrero',cat:'Marketing',st:'Aprobada',body:'Hola {{1}}, febrero ya tiene fechas abiertas. ¿Te cuento las ofertas?'},
+  {name:'recordatorio_pago',cat:'Utilidad',st:'Aprobada',body:'Hola {{1}}, tu reserva sigue pendiente de pago. Aquí está tu link: {{2}}'}];
+  b.bc=[{id:'bc0',name:'Recordatorio de pago de diciembre',seg:'Cotizados sin pago',tpl:'recordatorio_pago',when:'2026-12-18 10:00',n:12,st:'Enviada'}]});
+ bs.yemaya.ch.wa={on:true,det:'+51 900 000 000 (número de prueba)'};
+ bs.yemaya.bc.unshift({id:'bc1',name:'Temporada de febrero',seg:'Clientes anteriores',tpl:'temporada_febrero',when:'2027-01-05 09:00',n:214,st:'Pendiente de aprobación'});
+ Object.keys(bs).forEach(k=>genData(bs[k],k));
+ return bs;
+}
+
+
+/* ---------- datos de ejemplo ---------- */
+function seed(){
+ return {
+ yemaya:{
+  name:'Hotel Yemaya',cap:10,
+  policies:Object.fromEntries(CORE.map(a=>[a.k,a.mode])),
+  convs:[
+   {id:'c1',name:'Carla Mendoza',phone:'+51 987 654 321',handler:'agent',stage:'Cotizado',value:1860,discount:0,tags:['Pareja','Febrero'],unread:1,summary:'Quiere la suite del 12 al 15 de febrero para 2 personas. Pidió cotización y duda del precio.',msgs:[
+    {f:'client',t:'Hola, quiero reservar la suite del 12 al 15 de febrero para 2 personas',h:'10:38'},
+    {f:'agent',t:'¡Hola Carla! Con gusto. Para esas fechas la suite sale en [TARIFA POR NOCHE] la noche. ¿Te envío la cotización completa?',h:'10:38'},
+    {f:'client',t:'Sí por favor, y quisiera saber si hay algún descuento',h:'10:41'}]},
+   {id:'c2',name:'Rodrigo Salas',phone:'+51 955 120 330',handler:'human',stage:'Calificado',value:920,discount:0,tags:['Familia'],unread:1,summary:'Pregunta por transporte desde Tumbes. El agente no tenía la información y lo pasó al equipo.',msgs:[
+    {f:'client',t:'Buenas, ¿tienen transporte desde Tumbes hasta el hotel?',h:'09:50'},
+    {f:'system',t:'El agente escaló la conversación: la pregunta no está en la base de conocimiento.',h:'09:50'}]},
+   {id:'c3',name:'Lucía Paredes',phone:'+51 944 018 772',handler:'human',stage:'Por verificar',value:1240,discount:0,tags:['Yape'],unread:0,summary:'Pagó el adelanto por Yape y envió la captura. Falta verificar el depósito.',msgs:[
+    {f:'client',t:'Ya hice el adelanto por Yape, te mando la captura',h:'09:58'},
+    {f:'system',t:'Comprobante recibido. Pasa a verificación del equipo.',h:'09:58'}]},
+   {id:'c5',name:'Valeria Quispe',phone:'@valeria.q',ch:'ig',hrs:30,handler:'human',stage:'Calificado',value:1380,discount:0,tags:['Instagram'],unread:1,summary:'Preguntó por disponibilidad en marzo desde Instagram hace más de un día. La ventana de respuesta venció.',msgs:[
+    {f:'client',t:'Hola, vi su reel de la suite. ¿Tienen disponibilidad en marzo?',h:'ayer 11:20'},
+    {f:'system',t:'Instagram: pasaron más de 24 h sin respuesta. Solo una persona puede escribir, con la etiqueta de agente humano.',h:'hoy 17:30'}]},
+   {id:'c6',name:'Jorge Paz',phone:'Messenger',ch:'fb',hrs:1,handler:'agent',stage:'Nuevo',value:0,discount:0,tags:['Messenger'],unread:0,summary:'Pidió información de la suite por Messenger. El agente le preguntó fechas y número de personas.',msgs:[
+    {f:'client',t:'Buenas tardes, ¿me pueden enviar información de la suite?',h:'16:12'},
+    {f:'agent',t:'¡Hola Jorge! Con gusto. ¿Para qué fechas y cuántas personas serían?',h:'16:12'}]},
+   {id:'c4',name:'Diego Torres',phone:'+51 966 300 145',handler:'agent',stage:'Cotizado',value:2400,discount:0,tags:['Grupo'],unread:0,summary:'Grupo de 6 personas. Pidió 15% de descuento y el agente lo consultó al equipo.',msgs:[
+    {f:'client',t:'Somos 6, ¿me pueden hacer 15% de descuento?',h:'08:20'},
+    {f:'agent',t:'Déjame consultarlo con el equipo y te confirmo en breve.',h:'08:20'}]}
+  ],
+  kb:[
+   {id:'d1',name:'Tarifario 2027.pdf',topic:'Precios',vig:'Hasta 31 mar 2027',on:true,meta:'24 páginas',chunks:[
+    {p:3,t:'La suite cuesta [TARIFA POR NOCHE] por noche en temporada baja.',k:'precio tarifa costo cuesta suite habitacion noche'},
+    {p:5,t:'Pedimos un adelanto del 50% para confirmar la reserva; el saldo se paga al llegar.',k:'adelanto reserva pago confirmar saldo anticipo'}]},
+   {id:'d2',name:'Políticas del hotel.pdf',topic:'Políticas',vig:'Sin vencimiento',on:true,meta:'6 páginas',chunks:[
+    {p:2,t:'Aceptamos mascotas pequeñas, con un cargo adicional por estadía. Te confirmo el monto según la habitación.',k:'mascota mascotas perro gato animales'},
+    {p:1,t:'El check-in es desde las 2:00 p. m. y el check-out hasta el mediodía.',k:'checkin check-in checkout check-out hora llegada salida ingreso'}]},
+   {id:'d3',name:'Habitaciones y servicios.docx',topic:'Producto',vig:'Sin vencimiento',on:true,meta:'9 páginas',chunks:[
+    {p:2,t:'Todas las habitaciones incluyen desayuno y wifi. La suite tiene vista al mar y terraza.',k:'desayuno wifi internet incluye servicios vista terraza suite habitaciones'}]},
+   {id:'d4',name:'Tarifario 2026.pdf',topic:'Precios',vig:'Venció el 31 dic 2026',on:false,meta:'22 páginas',chunks:[
+    {p:3,t:'La suite cuesta [TARIFA ANTERIOR] por noche.',k:'precio tarifa costo cuesta suite'}]}
+  ],
+  unans:['¿Hay estacionamiento para camionetas?','¿Organizan matrimonios en la playa?','¿Tienen transporte desde Tumbes?'],
+  appr:[
+   {id:'a1',type:'discount',cid:'c4',pct:15,st:'p',title:'Descuento fuera del tope',det:'Diego Torres pidió 15% para un grupo de 6. El agente puede dar hasta el tope de su política.'},
+   {id:'a2',type:'broadcast',st:'p',title:'Difusión a huéspedes anteriores',det:'Plantilla "Temporada de febrero" a [N] contactos con consentimiento. Costo estimado de WhatsApp por confirmar.'},
+   {id:'a3',type:'verify',cid:'c3',st:'p',title:'Verificar depósito de Lucía Paredes',det:'Captura de Yape recibida. Confirma el monto en la cuenta antes de aprobar.'}
+  ],
+  log:[
+   ['10:41','escalar_al_equipo','Disponibilidad del 12 al 15 de febrero, Carla Mendoza'],
+   ['10:15','responder_con_conocimiento','Mascotas, fuente: Políticas del hotel.pdf'],
+   ['09:58','crear_traspaso','Pago reportado por captura, Lucía Paredes']],
+  answering:-1
+ },
+ masig:{
+  name:'angel.masig',cap:10,
+  policies:Object.fromEntries(CORE.map(a=>[a.k,a.mode])),
+  convs:[
+   {id:'m1',name:'Marcela Quispe',phone:'+51 912 440 218',handler:'agent',stage:'Calificado',value:600,discount:0,tags:['Restaurante'],unread:1,summary:'Tiene un restaurante y quiere llenar mesas entre semana. Preguntó por los planes.',msgs:[
+    {f:'client',t:'Hola, tengo un restaurante y quiero más clientes entre semana',h:'11:02'},
+    {f:'agent',t:'¡Hola Marcela! Te cuento cómo trabajamos. ¿Qué te gustaría saber primero: los planes o cómo medimos resultados?',h:'11:02'}]},
+   {id:'m3',name:'Marco Ríos',phone:'@marcorios',ch:'tt',hrs:1,handler:'agent',stage:'Nuevo',value:0,discount:0,tags:['TikTok'],unread:1,summary:'Escribió desde un anuncio de mensajes de TikTok. Quiere saber qué incluye el plan de contenido.',msgs:[
+    {f:'client',t:'Vi su video, ¿qué incluye el plan de contenido?',h:'12:05'},
+    {f:'agent',t:'¡Hola Marco! Te cuento qué incluye cada plan. ¿Ya tienes redes con contenido publicado o empiezas desde cero?',h:'12:05'}]},
+   {id:'m2',name:'Jorge Linares',phone:'+51 933 771 609',handler:'human',stage:'Cotizado',value:1500,discount:0,tags:['Clínica'],unread:0,summary:'Pidió una propuesta para una clínica dental. Lo atiende una persona.',msgs:[
+    {f:'client',t:'Necesito una propuesta para mi clínica dental',h:'08:45'},
+    {f:'human',t:'Hola Jorge, soy Angel. Te escribo la propuesta hoy mismo.',h:'08:50'}]}
+  ],
+  kb:[
+   {id:'e1',name:'Servicios y planes.pdf',topic:'Precios',vig:'Sin vencimiento',on:true,meta:'8 páginas',chunks:[
+    {p:2,t:'Trabajamos con tres planes mensuales: Inicio, Ventas y Pro. [PRECIOS A DEFINIR]',k:'plan planes precio costo cuesta mensual servicios'},
+    {p:4,t:'Medimos resultados con un reporte semanal de conversaciones, ventas y costo por cliente.',k:'resultados reporte medir metricas semanal'}]}
+  ],
+  unans:[],
+  appr:[{id:'b1',type:'broadcast',st:'p',title:'Difusión a leads de noviembre',det:'Plantilla "Diagnóstico gratuito" a [N] contactos con consentimiento.'}],
+  log:[['11:02','responder_con_conocimiento','Saludo inicial, Marcela Quispe']],
+  answering:-1
+ }};
+}
+
+/* ---------- estado ---------- */
+let S={page:'site',loginErr:'',brand:'yemaya',view:'start',sel:'c1',paused:false,filter:'todas',q:'',test:null,src:null,set:'cuenta',bcTab:'camp',drafts:{},typing:null,acct:{emp:'Buzz Agencia Digital',mail:'aems.ceo@buzzagenciadigital.com',tel:'+51 972 306 985',tz:'America/Lima',lang:'Español (Latinoamérica)',cur:'PEN',h1:'08:00',h2:'20:00',plan:'Ventas',card:'Visa •••• 4242 (tarjeta de prueba)',ruc:'',rs:'Buzz Agencia Digital',dir:'',tfa:true,saved:false,notif:{mail:{venta:true,pago:true,aprob:true,escal:true,semanal:true},desk:false},users:[{id:'u1',name:'Angel Maco',mail:'aems.ceo@buzzagenciadigital.com',rol:'Administrador',marcas:['yemaya','masig'],st:'Activo',owner:true},{id:'u2',name:'Diego',mail:'diego@ejemplo.com',rol:'Agente humano',marcas:['yemaya','masig'],st:'Activo'}]},brands:decorate(seed())};
+const B=()=>S.brands[S.brand];
+const conv=(id,b)=>(b||B()).convs.find(c=>c.id===id);
+function log(act,det,b){(b||B()).log.unshift([nowT(),act,det]);if(/escalar|aprobacion|traspaso|solicitar/.test(act))notify(act.replace(/_/g,' ')+': '+det)}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2600)}
+
+/* ---------- búsqueda en el conocimiento ---------- */
+function search(b,q){
+ const qs=stems(q);let best=null;
+ b.kb.filter(d=>d.on).forEach(d=>d.chunks.forEach(c=>{
+  if(c.ph)return;
+  const cs=stems(c.t+' '+(c.k||''));let sc=0;qs.forEach(s=>{if(cs.has(s))sc++});
+  if(sc>0&&(!best||sc>best.sc))best={sc,c,d};
+ }));
+ return best;
+}
+
+/* ---------- agente ---------- */
+function say(c,f,t){c.msgs.push({f,t,h:nowT()})}
+function agentReply(cid,text){
+ const b=B(),c=conv(cid,b);
+ if(!c)return;
+ if(S.paused){say(c,'note','Agente en pausa: este mensaje espera a una persona.');render();return}
+ if(c.handler!=='agent')return;
+ S.typing=cid;render();
+ setTimeout(()=>{
+  S.typing=null;const n=norm(text);
+  const pm=n.match(/(\d{1,2})\s*%/);
+  if(/descuento|rebaja|dscto|oferta/.test(n)){
+   const pct=pm?+pm[1]:b.cap;
+   if(b.policies.apply_discount==='forbidden'){say(c,'agent','Por ahora no puedo ofrecer descuentos. Si quieres, te comunico con una persona.');log('apply_discount','Bloqueado por política, '+c.name,b)}
+   else if(pct>b.cap||b.policies.apply_discount==='approval'){
+    say(c,'agent','Déjame consultarlo con el equipo y te confirmo en breve.');
+    b.appr.unshift({id:nid('a'),type:'discount',cid:c.id,pct,st:'p',title:'Descuento fuera del tope',det:c.name+' pidió '+pct+'%. El tope del agente es '+b.cap+'%.'});
+    log('solicitar_aprobacion','Descuento '+pct+'%, '+c.name,b);toast('El agente pidió aprobación de un descuento');
+   }else{
+    c.discount=pct;c.value=Math.round(c.value*(1-pct/100));
+    say(c,'agent','Claro, puedo ofrecerte '+pct+'% de descuento sobre la cotización. El total queda en '+money(c.value)+'. ¿Te envío el link de pago?');
+    log('aplicar_descuento',pct+'%, '+c.name,b);
+   }
+  }else if(/\bpagar\b|link de pago|con tarjeta|\breservar\b|confirmar la reserva/.test(n)&&!/adelanto/.test(n)){
+   if(b.policies.payment_link==='forbidden'){say(c,'agent','Te comunico con una persona para coordinar el pago.');log('crear_link_de_pago','Bloqueado, '+c.name,b)}
+   else{
+    c.stage=SR('pago',b)||c.stage;
+    say(c,'agent','Perfecto. Aquí está tu link de pago seguro (modo prueba): https://mpago.la/demo-'+c.id+'\nCuando se confirme el pago, una persona del equipo te contactará para coordinar los detalles.');
+    log('crear_link_de_pago',money(c.value)+', '+c.name,b);toast('Link de pago generado, deal en Pago pendiente');
+   }
+  }else if(rubroAct(b,c,n,text)){
+   /* acción del rubro o propia */
+  }else{
+   const r=search(b,text);
+   if(r){
+    let a=r.c.t;if(r.d.topic==='Precios'&&/cuesta/.test(norm(a)))a+=' ¿Para qué fechas y cuántas personas?';
+    say(c,'agent',a);c.src=r.d.name+', p. '+r.c.p;
+    if(c.stage===SR('nuevo',b)&&SR('calif',b))c.stage=SR('calif',b);
+    log('responder_con_conocimiento',text.slice(0,40)+', fuente: '+r.d.name,b);
+   }else if(/^(hola|buenas|buenos|hey)/.test(n)){say(c,'agent','¡Hola '+c.name.split(' ')[0]+'! Soy el asistente de '+b.name+'. ¿En qué te puedo ayudar?')}
+   else{
+    say(c,'agent','Esa información no la tengo a la mano. Se la paso al equipo para que te confirme.');
+    say(c,'system','El agente escaló la conversación: la pregunta no está en la base de conocimiento.');
+    c.handler='human';if(!b.unans.includes(text))b.unans.unshift(text);assign(b,c,'escalado');
+    log('escalar_al_equipo',text.slice(0,50)+', '+c.name,b);toast('El agente no encontró respuesta y pasó la conversación al equipo');
+   }
+  }
+  render();
+ },900);
+}
+function clientSays(text){
+ const c=conv(S.sel);if(!c||!text.trim())return;
+ B().setup.tested=true;conv(S.sel).hrs=0;
+ say(c,'client',text.trim());S.drafts.cl='';
+ if(S.view!=='inbox')return;
+ agentReply(c.id,text.trim());render();
+}
+function humanSays(text){
+ const c=conv(S.sel);if(!c||!text.trim())return;
+ say(c,'human',text.trim());S.drafts.hu='';render();
+}
+function takeControl(){const c=conv(S.sel);c.handler='human';c.owner='Angel Maco';say(c,'note','Una persona tomó el control. El agente deja de responder.');log('traspaso_a_humano',c.name);render()}
+function giveBack(){const c=conv(S.sel);if((c.ch==='ig'||c.ch==='fb')&&c.hrs>24){toast('La ventana de 24 h venció: el agente podrá responder cuando el cliente escriba de nuevo');return}c.handler='agent';c.owner=null;say(c,'note','Conversación devuelta al agente.');log('devuelto_al_agente',c.name);render()}
+function setStage(cid,st,who){
+ const b=B(),c=conv(cid,b);if(!c||c.stage===st)return;
+ if(who==='agent'){const sg=b.stages.find(x=>x.name===st);if(!sg||sg.zone!=='a')return}
+ const prev=c.stage;c.stage=st;log('mover_etapa',c.name+': '+prev+' → '+st+' ('+(who||'equipo')+')',b);
+}
+function webhookPaid(){
+ const b=B(),c=conv(S.sel,b);
+ const byAgent=c.handler==='agent';if(!c.sold){c.sold=true;addSale(b,{pid:c.pid,canal:byAgent?'wa-agente':'wa-equipo',prod:c.prod||'Venta',monto:c.value,origen:c.origen||'Directo',closer:byAgent?'agente':'equipo',pago:'Mercado Pago'})}
+ c.stage=SR('pagado',b)||c.stage;c.handler='human';
+ say(c,'system','Pago confirmado por Mercado Pago (modo prueba). Se creó el traspaso al equipo.');
+ b.appr.unshift({id:nid('a'),type:'handoff',cid:c.id,st:'p',title:'Traspaso: pago confirmado de '+c.name,det:'Pagó '+money(c.value)+'. Resumen del agente: '+c.summary});
+ assign(b,c,'pago');log('crear_traspaso','Pago confirmado, '+c.name,b);toast('Pago aprobado: la conversación pasó al equipo');render();
+}
+function sendVoucher(){
+ const b=B(),c=conv(S.sel,b);
+ c.stage=SR('verif',b)||c.stage;c.handler='human';
+ say(c,'system','Comprobante recibido. Pasa a verificación del equipo.');
+ b.appr.unshift({id:nid('a'),type:'verify',cid:c.id,st:'p',title:'Verificar depósito de '+c.name,det:'Captura recibida por '+money(c.value)+'. Confirma el monto en la cuenta antes de aprobar.'});
+ assign(b,c,'verificacion');log('crear_traspaso','Comprobante reportado, '+c.name,b);toast('Comprobante enviado a verificación');render();
+}
+function resolve(id,ok){
+ const b=B(),a=b.appr.find(x=>x.id===id);if(!a)return;a.st=ok?'ok':'no';
+ const c=a.cid?conv(a.cid,b):null;
+ if(a.type==='discount'&&c){
+  if(ok){c.discount=a.pct;c.value=Math.round(c.value*(1-a.pct/100));say(c,c.handler==='agent'?'agent':'human','Buenas noticias: el equipo aprobó un descuento de '+a.pct+'%. El total queda en '+money(c.value)+'.');}
+  else say(c,c.handler==='agent'?'agent':'human','Revisamos tu solicitud y por ahora podemos ofrecerte hasta '+b.cap+'%.');
+ }
+ if(a.type==='verify'&&c&&ok){if(!c.sold){c.sold=true;addSale(b,{pid:c.pid,canal:'wa-equipo',prod:c.prod||'Venta',monto:c.value,origen:c.origen||'Directo',closer:'equipo',pago:'Yape'})}c.stage=SR('pagado',b)||c.stage;say(c,'system','Depósito verificado por el equipo.');}
+ if(a.type==='broadcast'){const x=a.bid&&b.bc.find(y=>y.id===a.bid);if(x)x.st=ok?'Programada':'Rechazada';if(ok)toast('Difusión programada (demo)')}
+ if(a.type==='action'&&c)say(c,c.handler==='agent'?'agent':'human',ok?'El equipo aprobó: '+a.title+'. Seguimos con tu solicitud.':'El equipo revisó la solicitud ('+a.title+') y no pudo aprobarla. Te contactarán para ver alternativas.');
+ log('aprobacion_'+(ok?'aceptada':'rechazada'),a.title,b);render();
+}
+
+/* ---------- conocimiento ---------- */
+function addDoc(name,text,real,opt){
+ const b=B();let chunks=[];
+ if(real&&text){chunks=text.split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>12).map((s,i)=>({p:1,t:s,k:''}))}
+ if(!chunks.length)chunks=[{p:1,t:'(Contenido procesado en la versión real. En esta demo solo se leen archivos de texto.)',k:'',ph:true}];
+ b.kb.unshift({id:nid('d'),name,topic:(opt&&opt.topic)||'Sin clasificar',vig:'Sin vencimiento',on:true,meta:(opt&&opt.meta)||(real?chunks.length+' fragmentos':'Vista previa simulada'),chunks});
+ log('conocimiento_agregado',name,b);toast('Documento agregado y activo');render();
+}
+function readFile(f){
+ if(!f)return;
+ if(/\.(txt|md|csv)$/i.test(f.name)||/^text\//.test(f.type)){const r=new FileReader();r.onload=()=>addDoc(f.name,String(r.result),true);r.readAsText(f)}
+ else addDoc(f.name,'',false);
+}
+function runTest(q){
+ const r=search(B(),q);S.test={q,r};render();
+}
+
+/* ---------- vistas ---------- */
+function stageChip(s){return '<span class="chip c-no">'+esc(s)+'</span>'}
+function hChip(h){return h==='agent'?'<span class="chip c-ag">Agente</span>':'<span class="chip c-hu">Equipo</span>'}
+function badges(){const b=B();return {inbox:b.convs.reduce((n,c)=>n+(c.unread?1:0),0),appr:b.appr.filter(a=>a.st==='p').length}}
+function topbar(){
+ return '<header class="top"><div class="tabs-row">'+Object.keys(S.brands).map(k=>'<button class="pill'+(S.brand===k?' on':'')+'" data-a="brand" data-b="'+k+'"><span class="mono" style="background:'+BCOL[Object.keys(S.brands).indexOf(k)%4]+'">'+esc(S.brands[k].name.trim()[0].toUpperCase())+'</span>'+esc(S.brands[k].name)+'</button>').join('')+'</div>'+
+ '<div class="st"><span class="dot" style="background:'+(S.paused?'var(--wn)':'var(--ok)')+'"></span>'+(S.paused?'Agente en pausa':'Agente activo en '+esc(B().name))+
+ ' <button class="btn sm" data-a="pause">'+(S.paused?'Reactivar':'Pausar')+'</button></div></header>';
+}
+function vInbox(){
+ const b=B();let cs=b.convs;
+ if(S.filter==='agente')cs=cs.filter(c=>c.handler==='agent');
+ if(S.filter==='equipo')cs=cs.filter(c=>c.handler==='human');
+ const c=conv(S.sel)||b.convs[0];
+ const list='<div class="lst"><div style="padding:12px 16px;display:flex;gap:6px;flex-wrap:wrap">'+['todas','agente','equipo'].map(f=>'<button class="btn sm'+(S.filter===f?' p':'')+'" data-a="filter" data-f="'+f+'">'+f[0].toUpperCase()+f.slice(1)+'</button>').join('')+'</div>'+
+  cs.map(x=>{const l=x.msgs.filter(m=>m.f!=='note'&&m.f!=='system').slice(-1)[0];return '<button class="cv'+(c&&x.id===c.id?' on':'')+'" data-a="sel" data-id="'+x.id+'"><div class="r"><b>'+esc(x.name)+'</b>'+(x.unread?'<span class="un">'+x.unread+'</span>':'')+'</div><div class="pv">'+esc(l?l.t:'')+'</div><div class="r"><span>'+hChip(x.handler)+' <span class="small">'+CHN[x.ch||'wa']+'</span></span>'+stageChip(x.stage)+'</div></button>'}).join('')+'</div>';
+ if(!c)return '<div class="inbox">'+list+'</div>';
+ const msgs=c.msgs.map(m=>'<div class="m '+m.f+'">'+esc(m.t)+(m.f==='client'||m.f==='agent'||m.f==='human'?'<small>'+({client:'Cliente',agent:'Agente',human:'Equipo'})[m.f]+' · '+m.h+'</small>':'')+'</div>').join('')+(S.typing===c.id?'<div class="typing">El agente está escribiendo…</div>':'');
+ const ctl=c.handler==='agent'?'<button class="btn sm" data-a="take">Tomar control</button>':'<button class="btn sm p" data-a="give">Devolver al agente</button>';
+ const comp=c.handler==='human'?'<div class="cmp"><span class="small">Escribes como equipo</span><div class="ia"><button class="btn sm" data-a="iasug">Sugerir respuesta</button><button class="btn sm" data-a="iasum">Resumir conversación</button><button class="btn sm" data-a="iatone">Mejorar tono</button>'+b.snips.map((x,i)=>'<button class="btn sm" data-a="snip" data-i="'+i+'">'+esc(x[0])+'</button>').join('')+'</div><div class="row"><input class="in" id="hu" placeholder="Escribe un mensaje al cliente" value="'+esc(S.drafts.hu||'')+'"><button class="btn p" data-a="sendhu">Enviar</button></div></div>':'<div class="cmp"><span class="small">El agente atiende esta conversación. Toma el control para escribir tú.</span></div>';
+ const demo='<div class="demo-bar"><span class="small" style="color:#7F5208">DEMO · Escribe como si fueras el cliente. Prueba: "¿aceptan mascotas?", "¿me hacen 25% de descuento?", "quiero pagar", "¿tienen piscina?"</span><div class="row" style="display:flex;gap:8px"><input class="in" id="cl" placeholder="Mensaje del cliente" value="'+esc(S.drafts.cl||'')+'"><button class="btn p" data-a="sendcl">Enviar</button></div></div>';
+ const thr='<div class="thr"><div class="thh"><div><b>'+esc(c.name)+'</b><div class="small">'+CHN[c.ch||'wa']+' · '+esc(c.phone)+'</div></div><div style="display:flex;gap:10px;align-items:center">'+(c.owner?'<span class="chip c-no">Asignada a '+esc(c.owner)+'</span>':'')+hChip(c.handler)+ctl+'</div></div>'+banner(c)+'<div class="msgs" id="msgs">'+msgs+'</div>'+comp+demo+'</div>';
+ const pay=c.stage===SR('pago',b)?'<button class="btn sm p" data-a="webhook">Simular pago aprobado (Mercado Pago)</button>':(b.stages.some(x=>x.name===c.stage&&x.zone==='a')?'<button class="btn sm" data-a="voucher">Simular captura de Yape</button>':'');
+ const ctc='<aside class="ctc"><div style="display:flex;align-items:center;gap:10px"><span class="av">'+esc(c.name.split(' ').map(w=>w[0]).slice(0,2).join(''))+'</span><div><b>'+esc(c.name)+'</b><div class="small">'+esc(c.phone)+'</div></div></div>'+
+  '<div class="kv"><span class="k">ETAPA</span><select class="in" data-a="stagesel">'+ST().map(s=>'<option'+(s[0]===c.stage?' selected':'')+'>'+s[0]+'</option>').join('')+'</select></div>'+
+  '<div class="kv"><span class="k">VALOR</span><b style="font-size:20px">'+money(c.value)+'</b>'+(c.discount?'<span class="small">Incluye '+c.discount+'% de descuento</span>':'')+'</div>'+
+  '<div class="kv"><span class="k">ORIGEN</span><span>'+esc(c.origen||'Directo')+'</span></div>'+(c.owner?'<div class="kv"><span class="k">ASIGNADA A</span><span>'+esc(c.owner)+'</span></div>':'')+'<div class="kv"><span class="k">ETIQUETAS</span><div>'+c.tags.map(t=>'<span class="chip c-no" style="margin:0 4px 4px 0">'+esc(t)+'</span>').join('')+'</div></div>'+
+  '<div class="kv"><span class="k">RESUMEN DEL AGENTE</span><span style="line-height:1.5">'+esc(c.summary)+'</span></div>'+
+  (c.src?'<div class="kv"><span class="k">ÚLTIMA FUENTE</span><span class="chip c-ag" style="align-self:flex-start">'+esc(c.src)+'</span></div>':'')+pay+'</aside>';
+ return '<div class="inbox">'+list+thr+ctc+'</div>';
+}
+function vPipe(){
+ const b=B(),ed=S.pEdit;
+ const col=s=>{const cs=b.convs.filter(c=>c.stage===s.name);const tot=cs.reduce((n,c)=>n+c.value,0);
+  const head=ed?'<div class="sed"><input class="in" style="min-height:34px;font-weight:600" value="'+esc(s.name)+'" data-a="stname" data-id="'+s.id+'" aria-label="Nombre de la etapa"><span class="small">'+(s.role?ROLETXT[s.role]:cs.length+' negocios · '+money(tot))+'</span><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"><button class="btn sm" aria-label="Mover a la izquierda" data-a="stmove" data-id="'+s.id+'" data-d="-1">←</button><button class="btn sm" aria-label="Mover a la derecha" data-a="stmove" data-id="'+s.id+'" data-d="1">→</button>'+(s.role?'<span class="chip c-no">De sistema</span>':'<button class="btn sm d" data-a="stdel" data-id="'+s.id+'">Quitar</button>')+'</div></div>':'<h3><span>'+esc(s.name)+'</span><span class="small">'+cs.length+' · '+money(tot)+'</span></h3>';
+  return '<div class="col" data-drop="'+esc(s.name)+'">'+head+cs.map(c=>'<div class="dc" draggable="true" data-drag="'+c.id+'" data-a="open" data-id="'+c.id+'"><b>'+esc(c.name)+'</b><span>'+money(c.value)+'</span><span>'+hChip(c.handler)+'</span></div>').join('')+'</div>'};
+ const zone=(z,lab)=>'<div class="zone"><span class="zl">'+lab+'</span><div class="zc">'+b.stages.filter(s=>s.zone===z).map(col).join('')+(ed?'<button class="col addc" data-a="stadd" data-z="'+z+'">+ Agregar etapa</button>':'')+'</div></div>';
+ const info=ed?'<div class="card sub" style="max-width:820px;line-height:1.6">Cambia el nombre, el orden y las etapas de cada zona. En la <b>zona del agente</b> el agente puede mover negocios; en la <b>zona del equipo</b> solo personas. Las etapas <b>de sistema</b> se pueden renombrar y mover, pero no quitar, porque Trato las usa para crear el link de pago y registrar la venta. Si quitas una etapa propia, sus negocios pasan a la etapa anterior de su zona.</div>':'';
+ return '<div class="pad"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end"><div><h1>Pipeline de '+esc(b.name)+'</h1><div class="sub">Arrastra una tarjeta para cambiar de etapa. El agente solo mueve negocios dentro de su zona.</div></div><button class="btn'+(ed?' p':'')+'" data-a="stedit">'+(ed?'Listo':'Personalizar etapas')+'</button></div>'+info+'<div style="overflow:auto;padding-bottom:12px"><div class="kan">'+zone('a','ZONA DEL AGENTE')+'<div class="sep"></div>'+zone('h','ZONA DEL EQUIPO')+'</div></div></div>';
+}
+function vAppr(){
+ const b=B();const p=b.appr.filter(a=>a.st==='p'),d=b.appr.filter(a=>a.st!=='p');
+ const lab={discount:'Descuento',broadcast:'Difusión',verify:'Verificar pago',handoff:'Traspaso',action:'Acción'};
+ const row=a=>{
+  const btn=a.st!=='p'?'<span class="chip '+(a.st==='ok'?'c-ag':'c-no')+'">'+(a.st==='ok'?'Aprobado':'Rechazado')+'</span>':
+   a.type==='handoff'?'<button class="btn sm p" data-a="ok" data-id="'+a.id+'">Tomar el traspaso</button>':
+   '<button class="btn sm p" data-a="ok" data-id="'+a.id+'">Aprobar</button><button class="btn sm d" data-a="no" data-id="'+a.id+'">Rechazar</button>'+(a.cid?'<button class="btn sm" data-a="open" data-id="'+a.cid+'">Ver conversación</button>':'');
+  return '<div class="card ap"><div class="tx"><div><span class="chip c-al">'+lab[a.type]+'</span></div><b>'+esc(a.title)+'</b><span class="sub">'+esc(a.det)+'</span></div><div class="bt">'+btn+'</div></div>';
+ };
+ return '<div class="pad"><div><h1>Aprobaciones y traspasos</h1><div class="sub">Lo que el agente no puede hacer solo, y las ventas que ya llegaron a una persona.</div></div>'+
+  (p.length?p.map(row).join(''):'<div class="card sub">No hay nada pendiente.</div>')+
+  (d.length?'<h2>Resueltas</h2>'+d.map(row).join(''):'')+'</div>';
+}
+function fv(id,def){return S.drafts[id]!==undefined?S.drafts[id]:def}
+function opts(list,sel){return list.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return '<option value="'+esc(v)+'"'+(String(v)===String(sel)?' selected':'')+'>'+esc(l)+'</option>'}).join('')}
+function field(label,id,val,type){return '<div class="kv"><label class="k" for="'+id+'">'+label+'</label><input class="in" id="'+id+'" type="'+(type||'text')+'" value="'+esc(fv(id,val))+'"></div>'}
+const WM='<span class="wm">trato<i></i></span>';
+const CHN={wa:'WhatsApp',ig:'Instagram',fb:'Messenger',tt:'TikTok'};
+const CHR={wa:['Cada número de negocio tiene 1.000 mensajes de servicio gratis al mes; después Meta cobra por mensaje.','Fuera de las 24 h desde el último mensaje del cliente solo se envían plantillas aprobadas.'],
+ ig:['Ventana de 24 h para responder. Una persona puede responder hasta 7 días con la etiqueta de agente humano.','Requiere la revisión de la app en Meta.','No hay mensajes de seguimiento fuera de la ventana.'],
+ fb:['Ventana de 24 h; etiqueta de agente humano hasta 7 días.','Comparte la revisión de la app en Meta con Instagram.'],
+ tt:['El cliente escribe primero: desde el perfil, un QR o un anuncio de mensajes.','Solo texto e imágenes; las imágenes dependen del país.','Requiere acceso avanzado de TikTok. No está disponible en la UE, Suiza, Reino Unido, EE. UU. ni India. Perú: por confirmar.']};
+function banner(c){
+ const k=c.ch||'wa';
+ if((k==='ig'||k==='fb')&&c.hrs>24)return '<div class="bn">La ventana de 24 h de '+CHN[k]+' venció hace '+(c.hrs-24)+' h. Solo una persona puede responder, con la etiqueta de agente humano (hasta 7 días desde el último mensaje del cliente).</div>';
+ if(k==='tt')return '<div class="bn">TikTok Business Messaging (beta): solo texto e imágenes, y el cliente debe escribir primero.</div>';
+ return '';
+}
+function pSite(){
+ const go=(p,l,c)=>'<button class="btn '+(c||'')+'" data-a="go" data-p="'+p+'">'+l+'</button>';
+ const sec=(id,n,t,body)=>'<section class="sec" id="'+id+'"><div class="sw"><div class="sn">'+n+'</div><h2 class="sh2">'+t+'</h2>'+body+'</div></section>';
+ const lk=(t,l)=>'<button class="lk" data-a="scrollto" data-t="'+t+'">'+l+'</button>';
+ const mock='<div class="mock"><div class="mh"><b>Carla Mendoza</b><span class="small">WhatsApp · Hotel de playa</span></div><div class="mb"><div class="m client">Hola, quiero reservar la suite del 12 al 15 de febrero para 2 personas</div><div class="m agent">¡Hola Carla! Para esas fechas la suite sale en S/ 620 por noche. ¿Te envío el link de pago del adelanto?<small>Agente · Fuente: Tarifas 2027</small></div><div class="m client">Sí, por favor</div><div class="m agent">Aquí tienes el link seguro de Mercado Pago.<small>Agente · 10:41</small></div><div class="m system">Pago confirmado. La conversación pasa a Rodrigo (Reservas) con el resumen.</div></div></div><span class="small" style="margin-top:8px;display:block">Conversación de ejemplo, con datos ilustrativos.</span>';
+ const accs=[['Responder preguntas con tus documentos','Automático'],['Aplicar descuento hasta el tope que definas','Automático'],['Descuento mayor al tope','Requiere aprobación'],['Enviar el link de pago','Automático'],['Hacer reembolsos','Prohibido']].map(r=>'<tr><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td></tr>').join('');
+ const mods=[['Bandeja','Todas las conversaciones de todos los canales, con el agente o con una persona.'],['Pipeline','Etapas editables. El agente mueve negocios hasta el pago; el equipo, el resto.'],['Fuentes de conocimiento','Sube tarifas, políticas y preguntas frecuentes. El agente solo responde con eso.'],['Ventas','Cada venta, sin importar el canal, con su origen y quién la cerró.'],['Reportes','Un panel que armas tú: números, gráficos, embudo y costo por venta.'],['Flujos','Seguimientos paso a paso, con condiciones, sin escribir código.'],['Difusiones','Mensajes a grupos de contactos con plantillas aprobadas.'],['Migración','Trae tus contactos desde otra plataforma o desde Excel, y deshaz si algo salió mal.']].map(m=>'<div><h3>'+m[0]+'</h3><p>'+m[1]+'</p></div>').join('');
+ const chs=[['WhatsApp','API oficial de Meta (Cloud API)','Responde dentro de las 24 h desde el mensaje del cliente. Fuera de ese plazo, plantillas aprobadas. Tiene costo por mensaje según la tarifa de Meta.'],['Instagram y Messenger','Plataforma de mensajes de Meta','Ventana de 24 h; una persona puede responder hasta 7 días con la etiqueta de agente humano. Requiere la revisión de la app en Meta.'],['TikTok','TikTok Business Messaging (beta)','El cliente escribe primero; solo texto e imágenes. La disponibilidad depende del país y se confirma antes de contratar.'],['Pagos','Mercado Pago','Link de pago y confirmación por webhook verificado. Los pagos por Yape se verifican con una persona.'],['Tu ERP o tienda','Avisos automáticos o archivo CSV','Las ventas que no pasan por la conversación se unen al cliente por DNI, teléfono o correo.']].map(r=>'<tr><th scope="row">'+r[0]+'</th><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+ return '<div class="site"><header class="sh"><div class="sw">'+WM+'<span class="by">by Buzz</span><div class="lks">'+lk('s-que','Producto')+lk('s-como','Cómo funciona')+lk('s-control','Control')+lk('s-canales','Canales')+lk('s-quien','Para quién')+'</div><div style="margin-left:auto">'+go('login','Ingresar','p')+'</div></div></header>'+
+ '<div class="sw"><div class="hero"><div><div class="eb">Ventas por mensajería para marcas y agencias</div><h1 class="hl">Un agente que atiende, cotiza y cobra. Tu equipo entra cuando el cliente ya pagó.</h1><p class="lead">Trato reúne tus conversaciones de WhatsApp, Instagram, Messenger y TikTok con tu pipeline, tus pagos y tus reportes. El agente responde con la información de tu marca y pasa la conversación a una persona cuando hace falta.</p><div style="display:flex;gap:10px;flex-wrap:wrap">'+go('login','Entrar al demo','p lg')+'<button class="btn lg" data-a="scrollto" data-t="s-como">Ver cómo funciona</button></div><p class="small" style="margin-top:14px">Prototipo con datos de ejemplo. Usuario y contraseña del demo: buzz.</p></div>'+mock+'</div>'+
+ '<div class="cnv"><b>Se conecta con</b><span>WhatsApp Business</span><span>Instagram</span><span>Messenger</span><span>TikTok</span><span>Mercado Pago</span><span>Tu ERP, por CSV o avisos automáticos</span></div></div>'+
+ sec('s-que','01 · Qué hace','Atiende, vende y traspasa sin perder el hilo de la conversación.','<div class="cols3"><div><h3>Atiende</h3><p>Responde en segundos y a toda hora usando solo la información que cargaste: tarifas, políticas y preguntas frecuentes. Si no la tiene, no inventa: avisa a una persona.</p></div><div><h3>Vende y cobra</h3><p>Cotiza, aplica descuentos hasta el tope que definas y envía el link de pago. Cuando el pago se confirma, queda registrado como venta.</p></div><div><h3>Traspasa</h3><p>Cuando el cliente lo pide, o el agente llega a su límite, la conversación pasa a una persona con el resumen. Las reglas de asignación deciden a quién.</p></div></div>')+
+ sec('s-como','02 · Cómo funciona','De la primera pregunta a la venta registrada, en cinco pasos.','<ol class="stp"><li><b>El cliente escribe</b><span>Por WhatsApp, Instagram, Messenger o TikTok. Llega a la misma bandeja.</span></li><li><b>El agente responde</b><span>Busca en las fuentes de la marca y contesta con datos, no con suposiciones.</span></li><li><b>Cotiza y cobra</b><span>Envía el link de pago o pide la captura del Yape, según lo que permitas.</span></li><li><b>Pasa a una persona</b><span>Al confirmarse el pago, el equipo continúa: entrega, check-in, factura.</span></li><li><b>Se mide</b><span>La venta queda con su canal, su origen y quién la cerró, para los reportes.</span></li></ol>')+
+ sec('s-control','03 · Control','Tú decides qué hace solo el agente y qué no.','<div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start" class="cols3x"><div><p class="lead" style="margin-bottom:12px">Cada acción tiene su permiso: automática, con aprobación o prohibida. Lo que pide aprobación espera en una bandeja. Todo lo que hace el agente queda en un registro que puedes revisar.</p><p class="lead" style="margin:0">Los permisos se ajustan por marca y por rubro: un hotel, una clínica o una tienda no necesitan las mismas acciones.</p></div><table class="t"><thead><tr><th scope="col" style="width:62%">Acción (ejemplo)</th><th scope="col">Permiso</th></tr></thead><tbody>'+accs+'</tbody></table></div>')+
+ sec('s-todo','04 · Todo el ciclo','Lo que necesitas para vender por mensajería, en un solo lugar.','<div class="mods">'+mods+'</div>')+
+ sec('s-canales','05 · Canales y conexiones','Cada canal tiene reglas propias. Las mostramos de frente.','<table class="t"><thead><tr><th scope="col" style="width:20%">Canal</th><th scope="col" style="width:26%">Cómo se conecta</th><th scope="col">Qué tener en cuenta</th></tr></thead><tbody>'+chs+'</tbody></table>')+
+ sec('s-quien','06 · Para quién','Marcas que venden por conversación, y agencias que atienden a varias.','<div class="cols3" style="grid-template-columns:1fr 1fr"><div><h3>Marcas con atención por WhatsApp</h3><p>Hoteles, clínicas, tiendas, inmobiliarias y academias. Equipos pequeños que hoy responden a mano, a veces fuera de horario, y pierden ventas por demora.</p></div><div><h3>Agencias con varias marcas</h3><p>Cada marca tiene su espacio: su número, su agente, sus fuentes de conocimiento, su equipo y sus reportes. Cambias de marca desde la barra superior.</p></div></div>')+
+ sec('s-estado','07 · Este demo','Qué es real y qué es de ejemplo.','<div class="cols3" style="grid-template-columns:1fr 1fr"><div><h3>De ejemplo</h3><p>Las conversaciones, ventas, reportes y contactos. Nada se envía a WhatsApp ni a otro canal. El agente del demo responde con reglas simples sobre los documentos de ejemplo, no con el modelo de IA real.</p></div><div><h3>Lo que sí puedes probar</h3><p>Escribir como cliente, subir un texto a las fuentes, armar un flujo, personalizar el panel de reportes, importar un CSV de ejemplo y ver cómo se reparten las conversaciones.</p></div></div>')+
+ '<footer class="foot"><div class="sw"><h2 class="sh2">Recorre la plataforma completa.</h2><p class="lead" style="color:#C4C8CF">Ingresa al demo con el usuario <b style="color:#fff">buzz</b> y la contraseña <b style="color:#fff">buzz</b>.</p>'+go('login','Entrar al demo','p lg')+'<div style="margin-top:40px;display:flex;flex-wrap:wrap;gap:8px 32px;font-size:13px;color:#A9AFB8"><span>Trato · by Buzz Agencia Digital · Lima, Perú</span><span>Contacto: aems.ceo@buzzagenciadigital.com · +51 972 306 985</span></div></div></footer></div>';
+}
+function pLogin(){
+ return '<div class="lgw"><div class="lgl"><div>'+WM+'</div><h1>Ingresar al demo</h1><span class="sub">Con el usuario y la contraseña del demo recorres la plataforma completa, con datos de ejemplo.</span>'+
+ '<div class="kv"><label class="k" for="lg_u">Usuario</label><input class="in" id="lg_u" autocomplete="username" value="'+esc(S.drafts.lg_u||'')+'"></div>'+
+ '<div class="kv"><label class="k" for="lg_p">Contraseña</label><input class="in" id="lg_p" type="password" autocomplete="current-password" value="'+esc(S.drafts.lg_p||'')+'"></div>'+
+ (S.loginErr?'<div class="err" role="alert">'+esc(S.loginErr)+'</div>':'')+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p lg" data-a="dologin">Ingresar</button><button class="btn lg" data-a="go" data-p="site">Volver al sitio</button></div><span class="small">Demo: usuario buzz, contraseña buzz. En el producto real el ingreso es con cuentas verificadas.</span></div>'+
+ '<div class="lgr"><h2>Qué vas a ver adentro</h2><ol style="padding-left:18px;margin:0"><li>Una guía de arranque que se marca sola.</li><li>La bandeja: escribe como cliente y mira cómo responde el agente.</li><li>Las acciones del agente y sus permisos, según el rubro.</li><li>Fuentes de conocimiento, ventas, reportes y flujos.</li><li>Canales: WhatsApp, Instagram, Messenger y TikTok, con sus reglas.</li></ol><p class="small" style="color:#9AA1AC">Dos marcas de ejemplo: un hotel de playa y una marca personal de marketing.</p></div></div>';
+}
+
+const LOGO='<div class="logo"><span class="wm">trato<i></i></span><span>by Buzz</span></div>';
+const BCOL=['#1F7A8C','#141A22','#8A4B2A','#5A4FB3'];
+function nav(){
+ const bd=badges();
+ const sst=startSteps(),sd=sst.filter(x=>x[1]).length;const G=[[sd<sst.length?'Primeros pasos':'',[['start','Empezar',sd+'/'+sst.length,'']]],['Trabajo diario',[['inbox','Bandeja',bd.inbox,''],['pipe','Pipeline',0,''],['appr','Aprobaciones',bd.appr,'y']]],['Negocio',[['ventas','Ventas',0,''],['rep','Reportes',0,''],['ctc','Contactos',0,'']]],['Automatización',[['agent','Agente',0,''],['flows','Flujos',0,''],['bc','Difusiones',0,''],['kb','Fuentes de conocimiento',0,'']]]].filter(g=>sd<sst.length||g[0]!=='Primeros pasos');
+ const gi=g=>'<div class="ng">'+(g[0]?'<div class="ngl">'+g[0]+'</div>':'')+g[1].map(i=>'<button class="nv'+(S.view===i[0]?' on':'')+'" data-a="view" data-v="'+i[0]+'">'+i[1]+(i[2]?'<span class="bd '+i[3]+'">'+i[2]+'</span>':'')+'</button>').join('')+'</div>';
+ return '<nav class="side" aria-label="Principal">'+LOGO+G.map(gi).join('')+
+ '<button class="me nv'+(S.view==='set'?' on':'')+'" data-a="view" data-v="set"><span class="av">AM</span><span><b>Angel Maco</b><br><span class="small">Configuración</span></span></button><div class="demo">Prototipo con datos de ejemplo. Nada se envía de verdad.</div><button class="lo" data-a="logout">Cerrar sesión</button></nav>';
+}
+function actTable(b,list,custom){
+ const rows=list.map(a=>{const m=modeOf(b,a);return '<tr><th scope="row">'+esc(a.label)+(a.kw?'<div class="small">Se activa con: '+esc(a.kw.replace(/\|/g,', '))+'</div>':'')+'</th><td><select class="in" style="min-height:40px" data-a="policy" data-k="'+a.k+'">'+['auto','approval','forbidden'].map(x=>'<option value="'+x+'"'+(m===x?' selected':'')+'>'+MODE[x][0]+'</option>').join('')+'</select></td><td class="sub">'+(a.k==='apply_discount'?'Hasta '+b.cap+'%; lo demás pide aprobación':esc(a.note||a.reply||''))+(custom?'<div><button class="btn sm d" data-a="delcus" data-k="'+a.k+'" style="margin-top:6px">Quitar</button></div>':'')+'</td></tr>'}).join('');
+ return '<table class="t"><thead><tr><th scope="col" style="width:40%">ACCIÓN</th><th scope="col" style="width:20%">MODO</th><th scope="col" style="width:40%">LÍMITE O RESPUESTA</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function vAgent(){
+ const b=B(),r=RUBROS[b.rubro];
+ const lg=b.log.slice(0,14).map(l=>'<tr><th scope="row">'+l[0]+'</th><td>'+esc(l[1])+'</td><td class="sub">'+esc(l[2])+'</td></tr>').join('');
+ const form='<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Crear una acción propia</h2><span class="sub">Define cuándo se activa y qué hace el agente. Sirve para cualquier proceso de tu negocio.</span><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">'+
+  field('NOMBRE DE LA ACCIÓN','ca_n','')+field('SE ACTIVA CUANDO EL CLIENTE DICE (separa con comas)','ca_k','')+'</div>'+
+  '<div class="kv"><label class="k" for="ca_r">RESPUESTA DEL AGENTE</label><textarea class="in" id="ca_r">'+esc(fv('ca_r',''))+'</textarea></div>'+
+  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px"><div class="kv"><label class="k" for="ca_m">MODO</label><select class="in" id="ca_m">'+opts([['auto','Automático'],['approval','Con aprobación'],['forbidden','Prohibido']],fv('ca_m','auto'))+'</select></div>'+
+  '<div class="kv"><label class="k" for="ca_s">MOVER EL NEGOCIO A</label><select class="in" id="ca_s">'+opts([['','No mover']].concat(ST().filter(s=>s[1]==='a').map(s=>[s[0],s[0]])),fv('ca_s',''))+'</select></div></div>'+
+  '<div><button class="btn p" data-a="addcus">Agregar acción</button></div></div>';
+ return '<div class="pad" style="max-width:1000px"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center"><div><h1>Agente de '+esc(b.name)+'</h1><div class="sub">Qué puede hacer solo, qué necesita aprobación y qué hizo. Puedes probarlo en la Bandeja.</div></div><button class="btn'+(S.paused?' p':'')+'" data-a="pause">'+(S.paused?'Reactivar agente':'Pausar agente')+'</button></div>'+
+ (S.paused?'<div class="card pn">El agente está en pausa. Los mensajes nuevos llegan sin respuesta automática.</div>':'')+
+ '<div class="card" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><div class="kv" style="min-width:240px"><label class="k" for="rubro">RUBRO DE LA MARCA</label><select class="in" id="rubro" data-a="rubro">'+opts(Object.keys(RUBROS).map(k=>[k,RUBROS[k].label]),b.rubro)+'</select></div><div class="kv"><label class="k" for="cap">TOPE DE DESCUENTO AUTOMÁTICO (%)</label><input class="in" id="cap" type="number" min="0" max="50" value="'+b.cap+'" style="width:110px" data-a="cap"></div><span class="sub" style="flex:1 1 260px">Al cambiar el rubro, el agente carga las acciones propias de ese negocio. Las acciones base están siempre.</span></div>'+
+ '<h2>Acciones de '+esc(r.label)+'</h2>'+actTable(b,r.acts,false)+
+ '<h2>Acciones propias</h2>'+(b.custom.length?actTable(b,b.custom,true):'<div class="card sub">Aún no creaste acciones propias.</div>')+form+
+ '<h2>Acciones base</h2>'+actTable(b,CORE,false)+
+ '<h2>Registro de acciones</h2><table class="t"><thead><tr><th scope="col" style="width:10%">HORA</th><th scope="col" style="width:28%">ACCIÓN</th><th scope="col" style="width:62%">DETALLE</th></tr></thead><tbody>'+lg+'</tbody></table></div>';
+}
+function vKb(){
+ const b=B();
+ const tiles=[['pick','Archivo','PDF, Word, Excel, TXT'],['showtext','Texto pegado','Políticas, horarios, FAQs'],['showlink','Enlace web','Página o catálogo online'],['showqa','Pregunta y respuesta','Respuesta oficial exacta'],['pickmedia','Fotos y videos','Que el agente puede enviar'],['drive','Google Drive','Importar una carpeta']];
+ const tl='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+tiles.map(t=>'<button class="tile'+((S.src&&('show'+S.src)===t[0])?' on':'')+'" data-a="'+t[0]+'"><b>'+t[1]+'</b><span class="small">'+t[2]+'</span></button>').join('')+'</div>';
+ const rows=b.kb.map(d=>'<tr><th scope="row">'+esc(d.name)+'<div class="small">'+esc(d.meta)+' · '+d.chunks.length+' fragmentos</div></th><td>'+esc(d.topic)+'</td><td'+(/Venci/.test(d.vig)?' style="color:var(--bad)"':'')+'>'+esc(d.vig)+'</td><td><span class="chip '+(d.on?'c-ag':'c-no')+'">'+(d.on?'Activo':'Desactivado')+'</span></td><td><button class="btn sm" data-a="toggledoc" data-id="'+d.id+'">'+(d.on?'Desactivar':'Activar')+'</button> <button class="btn sm d" data-a="deldoc" data-id="'+d.id+'">Quitar</button></td></tr>').join('');
+ const tr=S.test;
+ const ans=tr?'<div class="card" style="background:var(--bg)"><span class="small">RESPUESTA DEL AGENTE</span><div style="margin:8px 0;line-height:1.5">'+(tr.r?esc(tr.r.c.t):'No tengo esa información cargada. Se la paso al equipo para que te confirme.')+'</div><span class="chip '+(tr.r?'c-ag':'c-al')+'">'+(tr.r?esc(tr.r.d.name+', p. '+tr.r.c.p):'Sin fuente: escala al equipo')+'</span></div>':'';
+ const un=b.unans.length?b.unans.map((q,i)=>'<div style="padding:10px 0;border-bottom:1px solid var(--ln);display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap"><span style="flex:1 1 160px">'+esc(q)+'</span><button class="btn sm" data-a="answer" data-i="'+i+'">Responder</button></div>'+(b.answering===i?'<textarea class="in" id="ansv" placeholder="Escribe la respuesta oficial">'+esc(S.drafts.ansv||'')+'</textarea><div><button class="btn sm p" data-a="saveans" data-i="'+i+'">Guardar en el conocimiento</button></div>':'')+'</div>').join(''):'<span class="sub">No hay preguntas pendientes.</span>';
+ let form='';
+ if(S.src==='text')form='<div class="card" style="display:flex;flex-direction:column;gap:10px"><b>Pegar texto</b><input class="in" id="pn" placeholder="Título (por ejemplo, Horarios)" value="'+esc(S.drafts.pn||'')+'"><textarea class="in" id="pt" placeholder="Pega aquí el texto. Cada frase queda disponible para el agente.">'+esc(S.drafts.pt||'')+'</textarea><div style="display:flex;gap:8px"><button class="btn p" data-a="savepaste">Guardar</button><button class="btn" data-a="cancelpaste">Cancelar</button></div></div>';
+ if(S.src==='link')form='<div class="card" style="display:flex;flex-direction:column;gap:10px"><b>Agregar enlace web</b><input class="in" id="lk" placeholder="https://tu-sitio.com/tarifas" value="'+esc(S.drafts.lk||'')+'"><span class="small">En la versión real el sistema lee la página y la vuelve a leer cada semana. En esta demo solo queda registrada.</span><div style="display:flex;gap:8px"><button class="btn p" data-a="savelink">Agregar</button><button class="btn" data-a="cancelpaste">Cancelar</button></div></div>';
+ if(S.src==='qa')form='<div class="card" style="display:flex;flex-direction:column;gap:10px"><b>Pregunta y respuesta oficial</b><input class="in" id="qq" placeholder="¿Cuál es la pregunta del cliente?" value="'+esc(S.drafts.qq||'')+'"><textarea class="in" id="qr" placeholder="Respuesta exacta que debe dar el agente">'+esc(S.drafts.qr||'')+'</textarea><div style="display:flex;gap:8px"><button class="btn p" data-a="saveqa">Guardar</button><button class="btn" data-a="cancelpaste">Cancelar</button></div></div>';
+ return '<div class="pad"><div class="two"><div class="a"><div><h1>Fuentes de conocimiento de '+esc(b.name)+'</h1><div class="sub">Todo lo que el agente responde sale de aquí. Si algo no está cargado, avisa al equipo en vez de inventar.</div></div>'+
+ '<h2>Agregar una fuente</h2>'+tl+form+
+ '<div class="dz" id="dz"><div><b style="font-size:16px">O arrastra archivos aquí</b><div class="sub">Los .txt, .md y .csv se leen de verdad en esta demo. Los PDF, Word y Excel se listan sin leer el contenido.</div></div></div>'+
+ '<input type="file" id="fi" hidden><input type="file" id="fm" accept="image/*,video/*" hidden>'+
+ '<h2>Fuentes cargadas</h2><table class="t"><thead><tr><th scope="col" style="width:32%">FUENTE</th><th scope="col" style="width:12%">TEMA</th><th scope="col" style="width:18%">VIGENCIA</th><th scope="col" style="width:12%">ESTADO</th><th scope="col" style="width:26%">ACCIÓN</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+ '<div class="b"><div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Probador de preguntas</h2><span class="sub">Escribe una pregunta y mira qué respondería el agente y de qué fuente.</span><div style="display:flex;gap:8px"><input class="in" id="tq" placeholder="¿Aceptan mascotas?" value="'+esc(S.drafts.tq||'')+'"><button class="btn p" data-a="test">Probar</button></div>'+ans+'</div>'+
+ '<div class="card"><h2 style="margin-bottom:6px">Preguntas sin respuesta</h2>'+un+'</div></div></div></div>';
+}
+function vBc(){
+ const b=B();const tp=b.tpls.filter(t=>t.st==='Aprobada');
+ const seg=SEGS[+fv('bs',0)]||SEGS[0];
+ const sc={Enviada:'c-ag',Programada:'c-hu','Pendiente de aprobación':'c-al',Cancelada:'c-no',Rechazada:'c-rd',Aprobada:'c-ag','En revisión':'c-al'};
+ const tabs='<div class="tabs-row"><button class="pill'+(S.bcTab==='camp'?' on':'')+'" data-a="bctab" data-t="camp">Difusiones</button><button class="pill'+(S.bcTab==='tpl'?' on':'')+'" data-a="bctab" data-t="tpl">Plantillas de WhatsApp</button></div>';
+ let body='';
+ if(S.bcTab==='camp'){
+  const rows=b.bc.map(x=>'<tr><th scope="row">'+esc(x.name)+'<div class="small">'+esc(x.seg)+'</div></th><td>'+esc(x.tpl)+'</td><td>'+esc(x.when)+'</td><td>'+x.n+' · '+money(Math.round(x.n*COST))+'</td><td><span class="chip '+sc[x.st]+'">'+x.st+'</span></td><td>'+((x.st==='Programada'||x.st==='Pendiente de aprobación')?'<button class="btn sm d" data-a="cancelbc" data-id="'+x.id+'">Cancelar</button>':'')+'</td></tr>').join('');
+  body='<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Programar una difusión</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">'+field('NOMBRE','bn','')+
+  '<div class="kv"><label class="k" for="bs">A QUIÉN</label><select class="in" id="bs" data-a="bsel">'+opts(SEGS.map((s,i)=>[i,s[0]+' ('+s[1]+')']),fv('bs',0))+'</select></div>'+
+  '<div class="kv"><label class="k" for="bt">PLANTILLA APROBADA</label><select class="in" id="bt">'+opts(tp.map(t=>t.name),fv('bt',tp[0]?tp[0].name:''))+'</select></div>'+
+  field('FECHA','bd','','date')+field('HORA','bh','09:00','time')+'</div>'+
+  '<div class="sub">Recibirían '+seg[1]+' contactos con consentimiento. Costo estimado: '+money(Math.round(seg[1]*COST))+' (referencial, la tarifa de Meta se confirma al conectar). Límite diario de la marca: '+b.limit+' envíos; el resto se reparte en los días siguientes.</div>'+
+  '<div class="sub">'+(modeOf(b,CORE.find(a=>a.k==='send_broadcast'))==='approval'?'Esta difusión pasará por Aprobaciones antes de programarse.':'Se programa directamente.')+'</div>'+
+  '<div><button class="btn p" data-a="addbc">Programar difusión</button></div></div>'+
+  '<table class="t"><thead><tr><th scope="col" style="width:28%">DIFUSIÓN</th><th scope="col" style="width:16%">PLANTILLA</th><th scope="col" style="width:16%">FECHA</th><th scope="col" style="width:16%">CONTACTOS Y COSTO</th><th scope="col" style="width:14%">ESTADO</th><th scope="col" style="width:10%">ACCIÓN</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ }else{
+  const rows=b.tpls.map(t=>'<tr><th scope="row">'+esc(t.name)+'</th><td>'+esc(t.cat)+'</td><td class="sub">'+esc(t.body)+'</td><td><span class="chip '+sc[t.st]+'">'+t.st+'</span></td></tr>').join('');
+  body='<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Crear plantilla</h2><span class="sub">Meta debe aprobar cada plantilla antes de usarla fuera de las 24 horas. Usa {{1}}, {{2}} para datos variables.</span><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">'+field('NOMBRE (sin espacios)','tn','')+
+  '<div class="kv"><label class="k" for="tc">CATEGORÍA</label><select class="in" id="tc">'+opts(['Marketing','Utilidad','Autenticación'],fv('tc','Marketing'))+'</select></div></div>'+
+  '<div class="kv"><label class="k" for="tb">TEXTO</label><textarea class="in" id="tb">'+esc(fv('tb',''))+'</textarea></div><div><button class="btn p" data-a="addtpl">Enviar a aprobación</button></div></div>'+
+  '<table class="t"><thead><tr><th scope="col" style="width:24%">PLANTILLA</th><th scope="col" style="width:14%">CATEGORÍA</th><th scope="col" style="width:46%">TEXTO</th><th scope="col" style="width:16%">ESTADO</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ }
+ return '<div class="pad"><div><h1>Difusiones de '+esc(b.name)+'</h1><div class="sub">Programa envíos masivos con plantillas aprobadas, a contactos con consentimiento.</div></div>'+tabs+body+'</div>';
+}
+function vSet(){
+ const a=S.acct,b=B();
+ const tabs=[['cuenta','Cuenta'],['fact','Facturación'],['equipo','Equipo'],['asig','Asignación'],['canales','Canales'],['notif','Avisos'],['migrar','Migrar datos'],['seg','Seguridad']];
+ const tb='<div class="tabs-row">'+tabs.map(t=>'<button class="pill'+(S.set===t[0]?' on':'')+'" data-a="settab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ let body='';
+ const grid=h=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">'+h+'</div>';
+ if(S.set==='cuenta'){
+  body='<div class="card" style="display:flex;flex-direction:column;gap:14px;max-width:760px"><h2>Datos de la cuenta</h2>'+grid(field('EMPRESA','ac_emp',a.emp)+field('CORREO PRINCIPAL','ac_mail',a.mail,'email')+field('TELÉFONO','ac_tel',a.tel)+
+  '<div class="kv"><label class="k" for="ac_tz">ZONA HORARIA</label><select class="in" id="ac_tz">'+opts(['America/Lima','America/Bogota','America/Mexico_City','America/Santiago'],fv('ac_tz',a.tz))+'</select></div>'+
+  '<div class="kv"><label class="k" for="ac_lang">IDIOMA</label><select class="in" id="ac_lang">'+opts(['Español (Latinoamérica)','English'],fv('ac_lang',a.lang))+'</select></div>'+
+  '<div class="kv"><label class="k" for="ac_cur">MONEDA</label><select class="in" id="ac_cur">'+opts([['PEN','Soles (S/)'],['USD','Dólares (US$)']],fv('ac_cur',a.cur))+'</select></div>'+
+  field('ATIENDE DESDE','ac_h1',a.h1,'time')+field('ATIENDE HASTA','ac_h2',a.h2,'time'))+
+  '<span class="sub">Fuera de ese horario, el agente toma datos y avisa que el equipo responde al día siguiente.</span><div><button class="btn p" data-a="savecuenta">Guardar cambios</button></div></div>';
+ }else if(S.set==='fact'){
+  const pl=PLANS.find(p=>p[0]===a.plan),pct=Math.min(100,Math.round(187/pl[2]*100));
+  body='<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Plan</h2><div class="tabs-row">'+PLANS.map(p=>'<button class="btn'+(a.plan===p[0]?' p':'')+'" style="min-height:58px;text-align:left" data-a="plan" data-p="'+p[0]+'"><b>'+p[0]+'</b> · US$ '+p[1]+'/mes<br><span style="font-weight:400;font-size:12px">hasta '+p[2]+' conversaciones</span></button>').join('')+'</div><span class="small">Precios referenciales, aún por definir.</span>'+
+  '<div class="kv"><span class="k">USO DEL MES</span><div style="height:10px;background:var(--s2);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--y)"></div></div><span class="sub">187 de '+pl[2]+' conversaciones</span></div></div>'+
+  '<div class="card" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between"><div class="kv"><span class="k">MÉTODO DE PAGO</span><b style="font-size:16px">'+esc(a.card)+'</b><span class="small">Los datos de la tarjeta los recibe directamente el proveedor de pagos, nunca esta plataforma.</span></div><button class="btn" data-a="card">Cambiar tarjeta</button></div>'+
+  '<div class="card" style="display:flex;flex-direction:column;gap:14px"><h2>Datos de facturación</h2>'+grid(field('RUC','fb_ruc',a.ruc)+field('RAZÓN SOCIAL','fb_rs',a.rs)+field('DIRECCIÓN FISCAL','fb_dir',a.dir))+'<div><button class="btn p" data-a="savefact">Guardar</button></div></div>'+
+  '<h2>Facturas</h2><table class="t"><thead><tr><th scope="col" style="width:30%">PERIODO</th><th scope="col" style="width:30%">MONTO</th><th scope="col" style="width:40%">ESTADO</th></tr></thead><tbody>'+['Diciembre 2026','Noviembre 2026','Octubre 2026'].map(m=>'<tr><th scope="row">'+m+'</th><td>US$ '+pl[1]+'</td><td><span class="chip c-ag">Pagada (demo)</span></td></tr>').join('')+'</tbody></table>';
+ }else if(S.set==='equipo'){
+  const rows=a.users.map(u=>'<tr><th scope="row">'+esc(u.name)+'<div class="small">'+esc(u.mail)+'</div></th><td><select class="in" style="min-height:40px" data-a="urole" data-id="'+u.id+'">'+opts(ROLES,u.rol)+'</select></td><td>'+u.marcas.map(m=>'<span class="chip c-no" style="margin-right:4px">'+esc(S.brands[m].name)+'</span>').join('')+'</td><td><span class="chip '+(u.st==='Activo'?'c-ag':'c-al')+'">'+u.st+'</span></td><td>'+(u.owner?'':'<button class="btn sm d" data-a="deluser" data-id="'+u.id+'">Quitar</button>')+'</td></tr>').join('');
+  body='<table class="t"><thead><tr><th scope="col" style="width:30%">PERSONA</th><th scope="col" style="width:20%">ROL</th><th scope="col" style="width:24%">MARCAS</th><th scope="col" style="width:14%">ESTADO</th><th scope="col" style="width:12%">ACCIÓN</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:760px"><h2>Invitar a una persona</h2>'+grid(field('CORREO','iv_mail','','email')+'<div class="kv"><label class="k" for="iv_rol">ROL</label><select class="in" id="iv_rol">'+opts(ROLES,fv('iv_rol','Agente humano'))+'</select></div>')+
+  '<div class="tabs-row">'+Object.keys(S.brands).map(k=>'<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iv_'+k+'"'+(fv('iv_'+k,true)?' checked':'')+'> '+esc(S.brands[k].name)+'</label>').join('')+'</div><div><button class="btn p" data-a="invite">Enviar invitación</button></div></div>'+
+  '<div class="card"><h2 style="margin-bottom:8px">Qué puede hacer cada rol</h2><div class="sub" style="line-height:1.7"><b>Administrador:</b> todo, incluida la facturación y las políticas del agente. <b>Supervisor:</b> aprueba acciones y revisa conversaciones. <b>Agente humano:</b> atiende conversaciones y verifica pagos. <b>Solo lectura:</b> ve reportes y conversaciones.</div></div>';
+ }else if(S.set==='asig'){body=vAsig();
+ }else if(S.set==='notif'){body=vNotif();
+ }else if(S.set==='migrar'){body=vMig();
+ }else if(S.set==='canales'){
+  body='<div class="sub">Canales de <b>'+esc(b.name)+'</b>. Cada marca conecta sus propias cuentas; el cambio de marca está arriba.</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">'+CHS.map(c=>{const s=b.ch[c[0]];return '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+c[1]+'</b><span class="chip '+(s.on?'c-ag':'c-no')+'">'+(s.on?'Conectado':'Sin conectar')+'</span></div><span class="sub">'+c[2]+'</span>'+(CHR[c[0]]?'<ul class="rl">'+CHR[c[0]].map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')+(s.on?'<span class="small">'+esc(s.det)+'</span>':'')+
+  (c[0]==='wa'&&s.on?'<span class="small">Calidad del número: alta · Límite de mensajes: 1.000 contactos por día · Plantillas en Difusiones</span>':'')+
+  (c[0]==='mp'&&s.on?'<span class="small">Webhook: https://api.[tu-dominio]/webhooks/mercadopago</span>':'')+
+  '<div><button class="btn sm'+(s.on?'':' p')+'" data-a="chconn" data-k="'+c[0]+'">'+(s.on?'Desconectar':c[3])+'</button></div></div>'}).join('')+'</div>';
+ }else{
+  body='<div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:760px"><h2>Seguridad</h2><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="tfa" data-a="tfa"'+(a.tfa?' checked':'')+'> Verificación en dos pasos para todos los administradores</label><span class="sub">Las llaves de WhatsApp, Mercado Pago y la IA se guardan solo en el servidor; esta pantalla nunca las muestra.</span></div>'+
+  '<h2>Accesos recientes</h2><table class="t"><thead><tr><th scope="col" style="width:34%">PERSONA</th><th scope="col" style="width:33%">ACCIÓN</th><th scope="col" style="width:33%">CUÁNDO</th></tr></thead><tbody><tr><th scope="row">Angel Maco</th><td>Inicio de sesión</td><td>Hoy 13:50</td></tr><tr><th scope="row">Diego</th><td>Exportó contactos</td><td>Ayer 17:12</td></tr><tr><th scope="row">Angel Maco</th><td>Cambió permisos del agente</td><td>Ayer 11:30</td></tr></tbody></table>';
+ }
+ return '<div class="pad" style="max-width:1100px"><div><h1>Configuración</h1><div class="sub">Cuenta, facturación, equipo, canales y seguridad.</div></div>'+tb+body+'</div>';
+}
+
+/* ---------- empezar ---------- */
+function startSteps(){
+ const b=B();
+ return [
+  ['Datos de la cuenta',S.acct.saved,'Guardar los datos de la empresa y el horario de atención.',['set','cuenta']],
+  ['Cómo vende esta marca',b.vende.length>0,'Elige los canales de venta y el rubro; con eso se activan las acciones y los reportes que corresponden.',null],
+  ['Conectar WhatsApp',b.ch.wa.on,'Vincula el número de la marca con la cuenta de WhatsApp Business.',['set','canales']],
+  ['Cargar fuentes de conocimiento',b.kb.some(d=>d.on&&d.chunks.some(c=>!c.ph)),'Sube tarifas, políticas y preguntas frecuentes para que el agente responda con datos reales.',['kb']],
+  ['Revisar los permisos del agente',b.setup.agent,'Define qué hace solo, qué necesita aprobación y qué nunca puede hacer.',['agent']],
+  ['Probarlo como si fueras un cliente',b.setup.tested,'Escribe mensajes de prueba en la Bandeja antes de conectar clientes reales.',['inbox']],
+  ['Invitar al equipo',S.acct.users.length>1,'Agrega a las personas que atenderán y verificarán pagos.',['set','equipo']],
+  ['Conectar las ventas',!!b.erp.via,'Elige cómo llegan las ventas que no pasan por WhatsApp: ERP, tienda online o reservas.',['ventas','erp']],
+  ['Migrar contactos anteriores (opcional)',b.migrated>0,'Trae tus contactos desde otra plataforma o desde Excel.',['set','migrar']]];
+}
+function vStart(){
+ const b=B(),st=startSteps(),done=st.filter(s=>s[1]).length,pct=Math.round(done/st.length*100);
+ const rows=st.map((s,i)=>'<div class="card ap"><div class="tx"><div style="display:flex;gap:10px;align-items:center"><span class="chip '+(s[1]?'c-ag':'c-no')+'">'+(s[1]?'Listo':'Paso '+(i+1))+'</span><b>'+s[0]+'</b></div><span class="sub">'+s[2]+'</span>'+
+  (i===1?'<div class="tabs-row" style="margin-top:6px">'+[['wa','Por WhatsApp'],['tienda','Tienda online'],['reservas','Web de reservas'],['manual','Llamadas o tienda física']].map(x=>'<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="vd_'+x[0]+'"'+((fv('vd_'+x[0],b.vende.includes(x[0])))?' checked':'')+'> '+x[1]+'</label>').join('')+'</div><div class="kv" style="max-width:340px"><label class="k" for="vd_rubro">RUBRO</label><select class="in" id="vd_rubro">'+opts(Object.keys(RUBROS).map(k=>[k,RUBROS[k].label]),fv('vd_rubro',b.rubro))+'</select></div><div><button class="btn sm p" data-a="savevende">Guardar</button></div>':'')+
+  '</div><div class="bt">'+(s[3]?'<button class="btn sm'+(s[1]?'':' p')+'" data-a="goto" data-v="'+s[3][0]+'" data-t="'+(s[3][1]||'')+'">'+(s[1]?'Revisar':'Ir')+'</button>':'')+(i===4&&!s[1]?'<button class="btn sm" data-a="setupagent">Ya lo revisé</button>':'')+'</div></div>').join('');
+ return '<div class="pad" style="max-width:980px"><div><h1>Empezar con '+esc(b.name)+'</h1><div class="sub">Sigue estos pasos para dejar la marca lista. Lo hecho se marca solo.</div></div>'+
+  '<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>'+done+' de '+st.length+' pasos</b><span class="sub">'+pct+'%</span></div><div style="height:10px;background:var(--s2);border-radius:99px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--y)"></div></div></div>'+
+  '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Cuéntale tu negocio al asistente</h2><span class="sub">Escribe a qué se dedica la marca y el asistente elige el rubro, las acciones del agente y un flujo de seguimiento.</span><textarea class="in" id="as_t" placeholder="Ejemplo: somos un hotel de playa y vendemos estadías por WhatsApp">'+esc(fv('as_t',''))+'</textarea><div><button class="btn p" data-a="asistente">Configurar con el asistente</button></div></div>'+rows+'</div>';
+}
+/* ---------- ventas ---------- */
+function vVentas(){
+ const b=B(),V=b.sv,tab=S.vTab||'ventas';
+ const tabs='<div class="tabs-row">'+[['ventas','Ventas'],['erp','Conexión de ventas'],['dups','Posibles duplicados ('+b.dups.length+')']].map(t=>'<button class="pill'+(tab===t[0]?' on':'')+'" data-a="vtab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+ let body='';
+ if(tab==='ventas'){
+  const l=fsales(b,V.per,V.canal,V.origen),origs=[...new Set(b.sales.map(s=>s.origen))];
+  const kp=[['Total vendido',money(metric(l,'monto'))],['Ventas',metric(l,'n')],['Ticket promedio',money(metric(l,'ticket'))],['Cerradas por el agente',metric(l,'pct_agente')+'%']];
+  const rows=l.slice(0,40).map(s=>'<tr class="clk" data-a="saleSel" data-id="'+s.id+'"><th scope="row">'+esc(s.name)+'<div class="small">'+s.date+'</div></th><td>'+esc(CANALES[s.canal])+'</td><td>'+esc(s.prod)+'</td><td>'+money(s.monto)+'</td><td>'+esc(s.origen)+'</td><td>'+CLOSER[s.closer]+'</td></tr>').join('');
+  const sel=b.sales.find(s=>s.id===b.saleSel);
+  const det=sel?'<div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px"><h2>Detalle de la venta</h2><button class="btn sm" data-a="saleClose">Cerrar</button></div><div class="sub" style="line-height:1.8"><b>Cliente:</b> '+esc(sel.name)+'<br><b>Producto:</b> '+esc(sel.prod)+' · '+money(sel.monto)+'<br><b>Canal:</b> '+esc(CANALES[sel.canal])+'<br><b>Origen de marketing:</b> '+esc(sel.origen)+'<br><b>Quién cerró:</b> '+CLOSER[sel.closer]+'<br><b>Pago:</b> '+esc(sel.pago)+'<br><b>En el ERP:</b> '+(sel.erp?'Sí, registrada':'Pendiente de enviar')+'</div></div>':'';
+  const form=S.vForm?'<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Registrar una venta</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">'+field('CLIENTE','rv_n','')+field('PRODUCTO','rv_p','')+field('MONTO (S/)','rv_m','','number')+
+   '<div class="kv"><label class="k" for="rv_c">CANAL</label><select class="in" id="rv_c">'+opts(Object.keys(CANALES).map(k=>[k,CANALES[k]]),fv('rv_c','manual'))+'</select></div><div class="kv"><label class="k" for="rv_pay">FORMA DE PAGO</label><select class="in" id="rv_pay">'+opts(['Efectivo','Yape','Plin','Transferencia','Tarjeta'],fv('rv_pay','Efectivo'))+'</select></div><div class="kv"><label class="k" for="rv_o">ORIGEN</label><select class="in" id="rv_o">'+opts(['Directo'].concat(origs.filter(x=>x!=='Directo')),fv('rv_o','Directo'))+'</select></div></div><div style="display:flex;gap:8px"><button class="btn p" data-a="savesale">Guardar venta</button><button class="btn" data-a="vform">Cancelar</button></div></div>':'';
+  body='<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><div class="kv"><label class="k" for="vf_p">PERIODO</label><select class="in" id="vf_p" data-a="vf" data-f="per" style="width:150px">'+opts([[7,'Últimos 7 días'],[30,'Últimos 30 días'],[90,'Últimos 90 días']],V.per)+'</select></div><div class="kv"><label class="k" for="vf_c">CANAL</label><select class="in" id="vf_c" data-a="vf" data-f="canal" style="width:200px">'+opts([['all','Todos']].concat(Object.keys(CANALES).map(k=>[k,CANALES[k]])),V.canal)+'</select></div><div class="kv"><label class="k" for="vf_o">ORIGEN</label><select class="in" id="vf_o" data-a="vf" data-f="origen" style="width:220px">'+opts([['all','Todos']].concat(origs.map(o=>[o,o])),V.origen)+'</select></div>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto"><button class="btn" data-a="simtienda">Simular pedido de tienda online</button><button class="btn" data-a="simreserva">Simular reserva en la web</button><button class="btn p" data-a="vform">Registrar venta</button></div></div>'+
+   '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">'+kp.map(k=>'<div class="card"><span class="small">'+k[0].toUpperCase()+'</span><div style="font-size:24px;font-weight:700;margin-top:4px">'+k[1]+'</div></div>').join('')+'</div>'+form+det+
+   '<table class="t"><thead><tr><th scope="col" style="width:22%">CLIENTE</th><th scope="col" style="width:18%">CANAL</th><th scope="col" style="width:18%">PRODUCTO</th><th scope="col" style="width:12%">MONTO</th><th scope="col" style="width:20%">ORIGEN</th><th scope="col" style="width:10%">CERRÓ</th></tr></thead><tbody>'+(rows||'<tr><td>Sin ventas en este filtro</td><td></td><td></td><td></td><td></td><td></td></tr>')+'</tbody></table><span class="small">Toca una fila para ver el detalle. Datos de ejemplo.</span>';
+ }else if(tab==='erp'){
+  const E=b.erp;
+  body='<div class="sub">Conecta el ERP donde se registra la venta para saber quién es quién y no digitar dos veces. Elige la vía que tu sistema permita.</div>'+
+  '<div class="card" style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end"><div class="kv" style="min-width:240px"><label class="k" for="er_sys">SISTEMA</label><select class="in" id="er_sys" data-a="erpf" data-f="sys">'+opts(['Odoo','SAP Business One','Bsale','Alegra','Nubefact','Contasis','Otro ERP'],E.sys)+'</select></div>'+
+   '<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="er_d1" data-a="erpc" data-f="dir1"'+(E.dir1?' checked':'')+'> El ERP envía ventas y clientes al ARM</label><label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="er_d2" data-a="erpc" data-f="dir2"'+(E.dir2?' checked':'')+'> Al cerrar una venta, Trato crea el cliente y el pedido en el ERP</label></div>'+
+  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">'+
+   '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>1. Avisos automáticos</b><span class="chip '+(E.hook?'c-ag':'c-no')+'">'+(E.hook?'Recibiendo':'Sin activar')+'</span></div><span class="sub">El ERP avisa cada venta en tiempo real. Es la mejor vía si tu sistema la ofrece.</span><span class="small">Dirección: https://api.[tu-dominio]/ventas/'+S.brand+'</span><span class="small">Clave secreta: ••••••••••••</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm p" data-a="erphook">'+(E.hook?'Desactivar':'Activar')+'</button>'+(E.hook?'<button class="btn sm" data-a="erptest">Enviar venta de prueba</button>':'')+'</div></div>'+
+   '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>2. Archivo Excel o CSV</b><span class="chip c-ag">Funciona con cualquier ERP</span></div><span class="sub">Exporta las ventas del ERP y súbelas aquí, cuando quieras o cada día. Se unen a cada persona por DNI, teléfono o correo.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm p" data-a="impsample" data-kind="erp">Usar archivo de ejemplo</button><button class="btn sm" data-a="imppick">Subir archivo</button></div></div>'+
+   '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>3. Registro manual</b><span class="chip c-ag">Siempre disponible</span></div><span class="sub">Para ventas por llamada, en tienda física o en persona. Cae en el mismo panel.</span><div><button class="btn sm" data-a="regmanual">Registrar una venta</button></div></div></div>'+
+  '<div class="card"><h2 style="margin-bottom:8px">Cómo se sabe quién es quién</h2><table class="t"><thead><tr><th scope="col" style="width:40%">SI COINCIDE</th><th scope="col" style="width:60%">QUÉ HACE EL SISTEMA</th></tr></thead><tbody><tr><th scope="row">DNI o RUC exacto</th><td>Une la venta a esa persona sola</td></tr><tr><th scope="row">Teléfono o correo</th><td>Une la venta sola si no hay duda</td></tr><tr><th scope="row">Nombre parecido, otro teléfono</th><td>La manda a Posibles duplicados para que una persona decida</td></tr><tr><th scope="row">Nada coincide</th><td>Crea un contacto nuevo</td></tr></tbody></table></div>'+impUI('erp');
+ }else{
+  const rows=b.dups.map(d=>{const p=b.ppl.find(x=>x.id===d.pid);return '<div class="card ap"><div class="tx"><b>¿'+esc(d.row.name)+' es '+esc(p?p.name:'esta persona')+'?</b><span class="sub">'+esc(d.why)+'.</span><span class="small">Venta: '+esc(d.row.prod)+' · '+money(d.row.monto)+' · '+d.row.date+(d.row.phone?' · '+esc(d.row.phone):'')+(d.row.mail?' · '+esc(d.row.mail):'')+'</span></div><div class="bt"><button class="btn sm p" data-a="dupsame" data-id="'+d.id+'">Es la misma persona</button><button class="btn sm" data-a="dupdiff" data-id="'+d.id+'">Son distintas</button></div></div>'}).join('');
+  body='<div class="sub">Casos donde el sistema no está seguro. Una persona decide y la venta queda unida a quien corresponde.</div>'+(rows||'<div class="card sub">No hay duplicados por revisar.</div>');
+ }
+ return '<div class="pad" style="max-width:1200px"><div><h1>Ventas de '+esc(b.name)+'</h1><div class="sub">Todas las ventas en un solo lugar, sin importar por dónde entraron.</div></div>'+tabs+body+'</div>';
+}
+function impUI(kind){
+ const I=S.imp,fields=kind==='mig'?MIGF:ERPF;
+ const loader='<input type="file" id="fimp" data-kind="'+kind+'" accept=".csv,.txt" hidden>';
+ if(!I||I.kind!==kind)return '<div class="card" style="display:flex;flex-direction:column;gap:10px">'+(kind==='mig'?'<h2>Subir contactos</h2>':'')+'<span class="sub">Sube un archivo CSV o usa el de ejemplo para ver cómo funciona.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" data-a="impsample" data-kind="'+kind+'">Usar archivo de ejemplo</button><button class="btn" data-a="imppick">Subir archivo CSV</button></div>'+loader+'</div>';
+ const sel=f=>'<div class="kv"><label class="k" for="mp_'+f[0]+'">'+f[1].toUpperCase()+'</label><select class="in" id="mp_'+f[0]+'">'+opts([['','No usar']].concat(I.head.map((h,i)=>[String(i),h])),I.map[f[0]])+'</select></div>';
+ const prev=I.rows.slice(0,4).map(r=>'<tr>'+fields.map(f=>'<td>'+esc(impGet(r,f[0]))+'</td>').join('')+'</tr>').join('');
+ const w=Math.floor(100/fields.length);
+ const res=I.res?'<div class="card" style="border-color:var(--y)"><b>Resultado de '+esc(I.name)+'</b><div class="sub" style="line-height:1.7">'+I.res.unidas+' unidas a personas existentes · '+I.res.nuevas+' contactos nuevos'+(I.kind==='erp'?' · '+I.res.revisar+' por revisar (ver Posibles duplicados)':'')+' · '+I.res.invalidas+' filas con datos inválidos</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm d" data-a="impundo">Deshacer importación</button><button class="btn sm" data-a="impreset">Importar otro archivo</button></div></div>':'<div style="display:flex;gap:8px"><button class="btn p" data-a="impgo">Importar '+I.rows.length+' filas</button><button class="btn" data-a="impreset">Cancelar</button></div>';
+ return '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Archivo: '+esc(I.name)+'</h2><span class="sub">Revisa que cada dato apunte a la columna correcta.</span><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">'+fields.map(sel).join('')+'</div><span class="small">VISTA PREVIA</span><table class="t"><thead><tr>'+fields.map(f=>'<th scope="col" style="width:'+w+'%">'+f[1].toUpperCase()+'</th>').join('')+'</tr></thead><tbody>'+prev+'</tbody></table>'+res+loader+'</div>';
+}
+/* ---------- reportes ---------- */
+function wBody(b,it){
+ const R=b.rep,pr=+(it.per||R.per),cn=it.canal&&it.canal!=='all'?it.canal:R.canal,og=it.origen&&it.origen!=='all'?it.origen:R.origen;
+ const l=fsales(b,pr,cn,og);
+ if(it.type==='kpi'){const v=metric(l,it.m),pv=metric(fsales(b,pr,cn,og,pr),it.m);const d=pv?Math.round((v-pv)/pv*100):null;return '<div class="kpi"><b>'+fmtM(it.m,v)+'</b><span class="small">'+(d===null?'Sin periodo anterior':(d>=0?'▲ ':'▼ ')+Math.abs(d)+'% frente al periodo anterior')+'</span></div>'}
+ if(it.type==='chart'){
+  const g=groupBy(l,it.by,it.m,pr),mx=Math.max(1,...g.map(x=>x.v));
+  const lab=x=>it.by==='dia'?(pr>31?(x.slice(1)==='0'?'esta semana':'hace '+x.slice(1)+' sem'):x.slice(5)):x;
+  if(!g.length||g.every(x=>x.v===0))return '<span class="sub">Sin datos en este filtro.</span>';
+  if(it.view==='tabla')return '<table class="t"><thead><tr><th scope="col" style="width:60%">'+(DIMS.find(d=>d[0]===it.by)||[0,''])[1].toUpperCase()+'</th><th scope="col" style="width:40%">'+(METS.find(m=>m[0]===it.m)||[0,''])[1].toUpperCase()+'</th></tr></thead><tbody>'+g.filter(x=>x.v).slice(0,12).map(x=>'<tr><th scope="row">'+esc(lab(x.k))+'</th><td>'+fmtM(it.m,x.v)+'</td></tr>').join('')+'</tbody></table>';
+  if(it.by==='dia')return '<div class="vb">'+g.map(x=>'<div class="vbc" title="'+esc(lab(x.k)+': '+fmtM(it.m,x.v))+'"><i style="height:'+Math.round(x.v/mx*100)+'%"></i></div>').join('')+'</div><div class="small" style="display:flex;justify-content:space-between;margin-top:4px"><span>'+esc(lab(g[0].k))+'</span><span>'+esc(lab(g[g.length-1].k))+'</span></div>';
+  return g.slice(0,8).map(x=>'<div class="hb"><span>'+esc(x.k)+'</span><div class="bar"><i style="width:'+Math.round(x.v/mx*100)+'%"></i></div><b>'+fmtM(it.m,x.v)+'</b></div>').join('');
+ }
+ if(it.type==='roi'){
+  const og2=[...new Set(l.map(s=>s.origen))],f=pr/30;
+  const rows=og2.map(o=>{const ls=l.filter(s=>s.origen===o),gs=Math.round((b.spend[o]||0)*f),n=ls.length,m=metric(ls,'monto');return '<tr><th scope="row">'+esc(o)+'</th><td>'+n+'</td><td>'+money(m)+'</td><td>'+(gs?money(gs):'—')+'</td><td>'+(gs&&n?money(Math.round(gs/n)):'—')+'</td><td>'+(gs?(m/gs).toFixed(1)+'x':'—')+'</td></tr>'}).join('');
+  return '<table class="t"><thead><tr><th scope="col" style="width:30%">ORIGEN</th><th scope="col" style="width:10%">VENTAS</th><th scope="col" style="width:16%">VENDIDO</th><th scope="col" style="width:16%">INVERSIÓN</th><th scope="col" style="width:16%">COSTO POR VENTA</th><th scope="col" style="width:12%">RETORNO</th></tr></thead><tbody>'+(rows||'<tr><td>Sin datos</td><td></td><td></td><td></td><td></td><td></td></tr>')+'</tbody></table><span class="small">Inversión de ejemplo, proporcional al periodo.</span>';
+ }
+ if(it.type==='embudo'){
+  const n=metric(l,'n'),st=[['Conversaciones nuevas',Math.round(n*7.8)],['Calificadas',Math.round(n*4.6)],['Cotizadas',Math.round(n*2.3)],['Pago pendiente',Math.round(n*1.4)],['Pagadas',n]],mx=Math.max(1,st[0][1]);
+  return st.map((s,i)=>'<div class="hb"><span>'+s[0]+'</span><div class="bar"><i style="width:'+Math.round(s[1]/mx*100)+'%"></i></div><b>'+s[1]+(i?' <span class="small">('+Math.round(s[1]/Math.max(1,st[i-1][1])*100)+'%)</span>':'')+'</b></div>').join('')+'<span class="small">Estimado a partir de las ventas del periodo.</span>';
+ }
+ if(it.type==='status'){
+  const c={Lead:0,Cliente:0,Recurrente:0,Inactivo:0};b.ppl.forEach(p=>c[pstat(b,p)]++);const mx=Math.max(1,...Object.values(c));
+  return Object.keys(c).map(k=>'<div class="hb"><span>'+k+'</span><div class="bar"><i style="width:'+Math.round(c[k]/mx*100)+'%"></i></div><b>'+c[k]+'</b></div>').join('')+'<span class="small">Se calcula solo a partir de las compras.</span>';
+ }
+ if(it.type==='calidad')return '<div class="sub" style="line-height:2">Respuestas aprobadas sin cambios: <b>86%</b><br>Conversaciones escaladas al equipo: <b>14%</b><br>Tiempo de respuesta del agente: <b>6 s</b><br>Tiempo de respuesta del equipo: <b>11 min</b><br>Preguntas sin respuesta: <b>'+b.unans.length+'</b></div><span class="small">Datos de ejemplo.</span>';
+ if(it.type==='costos'){
+  const n=metric(l,'n'),m=metric(l,'monto'),conv=Math.round(n*7.8),ia=Math.round(conv*0.19),wa=Math.round(conv*0.35),tot=ia+wa;
+  return '<div class="sub" style="line-height:2">Vendido: <b>'+money(m)+'</b><br>IA ('+conv+' conversaciones): <b>'+money(ia)+'</b><br>Mensajes de WhatsApp: <b>'+money(wa)+'</b><br>Costo total: <b>'+money(tot)+'</b> ('+(m?(tot/m*100).toFixed(1):'0')+'% de lo vendido)</div><span class="small">Estimado de ejemplo.</span>';
+ }
+ return '';
+}
+function vRep(){
+ const b=B(),R=b.rep,origs=[...new Set(b.sales.map(s=>s.origen))];
+ const ctl=(lab,h)=>'<div class="kv"><span class="k">'+lab+'</span>'+h+'</div>';
+ const sl=(w,f,list,val)=>'<select class="in" style="min-height:38px" data-a="wset" data-w="'+w+'" data-f="'+f+'">'+opts(list,val)+'</select>';
+ const cf=it=>{
+  let h='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px">'+ctl('TÍTULO','<input class="in" style="min-height:38px" value="'+esc(it.title)+'" data-a="wset" data-w="'+it.id+'" data-f="title">')+ctl('TAMAÑO',sl(it.id,'size',[[1,'Pequeño'],[2,'Mediano'],[3,'Grande'],[4,'Ancho completo']],it.size));
+  if(it.type==='kpi'||it.type==='chart')h+=ctl('MÉTRICA',sl(it.id,'m',METS,it.m))+ctl('CANAL',sl(it.id,'canal',[['all','Según el filtro']].concat(Object.keys(CANALES).map(k=>[k,CANALES[k]])),it.canal||'all'))+ctl('ORIGEN',sl(it.id,'origen',[['all','Según el filtro']].concat(origs.map(o=>[o,o])),it.origen||'all'))+ctl('PERIODO',sl(it.id,'per',[['','Según el filtro'],[7,'7 días'],[30,'30 días'],[90,'90 días']],it.per||''));
+  if(it.type==='chart')h+=ctl('AGRUPAR POR',sl(it.id,'by',DIMS,it.by))+ctl('VISTA',sl(it.id,'view',[['barras','Barras'],['tabla','Tabla']],it.view));
+  return h+'</div>';
+ };
+ const widgets=R.items.map((it,i)=>'<section class="card s'+it.size+'" style="min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px"><b>'+(it.type==='kpi'?'<span class="small">'+esc(it.title.toUpperCase())+'</span>':esc(it.title))+'</b>'+(R.edit?'<span style="display:flex;gap:4px"><button class="btn sm" aria-label="Subir" data-a="wmove" data-w="'+it.id+'" data-d="-1">↑</button><button class="btn sm" aria-label="Bajar" data-a="wmove" data-w="'+it.id+'" data-d="1">↓</button><button class="btn sm d" data-a="wdel" data-w="'+it.id+'">Quitar</button></span>':'')+'</div>'+(R.edit?cf(it):'')+wBody(b,it)+'</section>').join('');
+ const add=R.edit?'<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><div class="kv"><label class="k" for="wa_t">AGREGAR AL PANEL</label><select class="in" id="wa_t" style="min-width:260px">'+opts([['kpi','Número clave (KPI)'],['chart','Gráfico libre'],['roi','Origen y costo por venta'],['embudo','Embudo de ventas'],['status','Estado de los contactos'],['calidad','Calidad del agente'],['costos','Costos frente a ventas']],fv('wa_t','kpi'))+'</select></div><button class="btn p" data-a="wadd">Agregar</button></div>':'';
+ return '<div class="pad"><div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end"><div><h1>Reportes de '+esc(b.name)+'</h1><div class="sub">Tu panel, armado como tú quieras. Datos de ejemplo.</div></div><button class="btn'+(R.edit?' p':'')+'" data-a="repedit">'+(R.edit?'Listo':'Personalizar panel')+'</button></div>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:10px"><div class="kv"><label class="k" for="rp_p">PERIODO</label><select class="in" id="rp_p" data-a="repf" data-f="per" style="width:160px">'+opts([[7,'Últimos 7 días'],[30,'Últimos 30 días'],[90,'Últimos 90 días']],R.per)+'</select></div><div class="kv"><label class="k" for="rp_c">CANAL</label><select class="in" id="rp_c" data-a="repf" data-f="canal" style="width:210px">'+opts([['all','Todos los canales']].concat(Object.keys(CANALES).map(k=>[k,CANALES[k]])),R.canal)+'</select></div><div class="kv"><label class="k" for="rp_o">ORIGEN</label><select class="in" id="rp_o" data-a="repf" data-f="origen" style="width:230px">'+opts([['all','Todos los orígenes']].concat(origs.map(o=>[o,o])),R.origen)+'</select></div></div>'+add+'<div class="wg">'+widgets+'</div></div>';
+}
+/* ---------- flujos ---------- */
+const TRIG=[['nueva','Llega una conversación nueva'],['etapa','Un negocio llega a la etapa'],['sinresp','El cliente no responde en (horas)'],['pago','Se confirma un pago'],['etiqueta','Se agrega la etiqueta'],['fecha','Faltan (días) para la fecha de llegada'],['difusion','El cliente responde una difusión']];
+const STEPK=[['esperar','Esperar'],['msg','Enviar mensaje'],['preg','Hacer una pregunta'],['cond','Condición: ¿el cliente respondió?'],['asig','Asignar a un equipo'],['tag','Agregar etiqueta'],['stage','Mover de etapa'],['ia','Pasar al agente de IA'],['tarea','Crear tarea para el equipo'],['fin','Terminar el flujo']];
+const STEPDEF={esperar:'24 horas',msg:'Hola, ¿en qué más te puedo ayudar?',preg:'¿Para qué fechas necesitas la reserva?',asig:'Ventas',tag:'Seguimiento',stage:'Cotizado',tarea:'Llamar al cliente',ia:'',fin:'',cond:''};
+function findLoc(list,id){for(let i=0;i<list.length;i++){if(list[i].id===id)return[list,i];if(list[i].k==='cond'){const r=findLoc(list[i].yes,id)||findLoc(list[i].no,id);if(r)return r}}return null}
+function listAt(f,key){if(key==='root')return f.steps;const[i,br]=key.split('.');const loc=findLoc(f.steps,i);return loc?loc[0][loc[1]][br]:null}
+function simFlow(list,resp,out){for(const n of list){if(n.k==='esperar')out.push('Espera '+n.v+' (omitido en la prueba)');else if(n.k==='msg')out.push('Envía: "'+n.v+'"');else if(n.k==='preg')out.push('Pregunta: "'+n.v+'"');else if(n.k==='cond'){out.push('Condición: el cliente '+(resp?'sí respondió':'no respondió'));simFlow(resp?n.yes:n.no,resp,out)}else if(n.k==='asig')out.push('Asigna la conversación al equipo '+n.v);else if(n.k==='tag')out.push('Agrega la etiqueta "'+n.v+'"');else if(n.k==='stage')out.push('Mueve el negocio a '+n.v);else if(n.k==='ia')out.push('Pasa la conversación al agente de IA');else if(n.k==='tarea')out.push('Crea la tarea: '+n.v);else if(n.k==='fin'){out.push('Termina el flujo');return}}}
+const KCAT={esperar:'w',msg:'m',preg:'m',cond:'l',asig:'a',tag:'a',stage:'a',ia:'a',tarea:'a',fin:'l'};
+const KDESC={esperar:'Pausa el flujo un tiempo',msg:'Escribe al cliente',preg:'Pregunta y guarda la respuesta',cond:'Divide el camino según lo que haga el cliente',asig:'Pasa la conversación a un equipo',tag:'Marca al contacto',stage:'Mueve el negocio en el pipeline',ia:'El agente retoma la conversación',tarea:'Deja una tarea al equipo',fin:'Cierra el flujo aquí'};
+function nsum(n){const l=STEPK.find(x=>x[0]===n.k)[1];if(n.k==='cond')return '¿El cliente respondió?';if(n.k==='ia')return 'Pasar al agente de IA';if(n.k==='fin')return 'Terminar el flujo';if(n.k==='esperar')return 'Esperar '+n.v;if(n.k==='asig')return 'Asignar a '+n.v;if(n.k==='tag')return 'Etiqueta: '+n.v;if(n.k==='stage')return 'Mover a '+n.v;if(n.k==='tarea')return 'Tarea: '+n.v;return n.v}
+function fplus(key,i){
+ const id=key+'|'+i,open=S.fpick===id;
+ let h='<div class="cn"><div class="ln"></div><button class="pl" data-a="fplus" data-p="'+key+'" data-i="'+i+'" aria-label="Agregar paso aquí">'+(open?'×':'+')+'</button>'+(open?'':'<div class="ln s"></div>');
+ if(open)h+='<div class="pk">'+STEPK.map(s=>'<button class="pi c'+KCAT[s[0]]+'" data-a="fins" data-k="'+s[0]+'"><b>'+s[1]+'</b><span>'+KDESC[s[0]]+'</span></button>').join('')+'</div><div class="ln s"></div>';
+ return h+'</div>';
+}
+function fnodes(f,list,key){
+ let h='';
+ list.forEach((n,i)=>{
+  h+=fplus(key,i);
+  const on=S.fnode===n.id;
+  h+='<div class="cn"><button class="nd c'+KCAT[n.k]+(on?' on':'')+'" data-a="fselnode" data-id="'+n.id+'"><span class="nk">'+STEPK.find(x=>x[0]===n.k)[1].toUpperCase()+'</span><span class="nt">'+esc(nsum(n))+'</span></button></div>';
+  if(n.k==='cond')h+='<div class="cn"><div class="ln"></div></div><div class="brs"><div class="br"><span class="chip c-ag bl">Sí respondió</span>'+fnodes(f,n.yes,n.id+'.yes')+'</div><div class="br"><span class="chip c-no bl">No respondió</span>'+fnodes(f,n.no,n.id+'.no')+'</div></div>';
+ });
+ return h+fplus(key,list.length);
+}
+function fpanel(f){
+ const id=S.fnode;
+ if(id==='trigger'){const needV=['etapa','sinresp','etiqueta','fecha'].includes(f.trig);
+  return '<h2>Disparador</h2><span class="sub">Lo que hace que el flujo empiece.</span><div class="kv"><label class="k" for="fl_t">CUANDO</label><select class="in" id="fl_t" data-a="ftrig">'+opts(TRIG,f.trig)+'</select></div>'+(needV?(f.trig==='etapa'?'<div class="kv"><label class="k" for="fl_v">ETAPA</label><select class="in" id="fl_v" data-a="ftv">'+opts(['']. concat(ST().map(x=>x[0])),f.tv)+'</select></div>':'<div class="kv"><label class="k" for="fl_v">VALOR</label><input class="in" id="fl_v" value="'+esc(f.tv)+'" data-a="ftv"></div>'):'')}
+ const loc=id?findLoc(f.steps,id):null;
+ if(!loc)return '<h2>Cómo armar el flujo</h2><div class="sub" style="line-height:1.7">1. Toca el disparador para elegir cuándo empieza.<br>2. Toca el botón + para agregar un paso donde quieras.<br>3. Toca un paso para editarlo, moverlo o quitarlo.<br>4. Prueba el flujo con las dos respuestas posibles del cliente.</div>';
+ const n=loc[0][loc[1]],lab=STEPK.find(x=>x[0]===n.k)[1];
+ let h='<h2>'+lab+'</h2><span class="sub">'+KDESC[n.k]+'.</span>';
+ if(!['cond','ia','fin'].includes(n.k)){
+  const L={esperar:'TIEMPO',msg:'MENSAJE',preg:'PREGUNTA',asig:'EQUIPO',tag:'ETIQUETA',stage:'ETAPA',tarea:'TAREA'}[n.k];
+  h+='<div class="kv"><label class="k" for="fv_'+n.id+'">'+L+'</label>'+(n.k==='msg'||n.k==='preg'||n.k==='tarea'?'<textarea class="in" id="fv_'+n.id+'" data-a="fval" data-id="'+n.id+'">'+esc(n.v)+'</textarea>':n.k==='stage'?'<select class="in" id="fv_'+n.id+'" data-a="fval" data-id="'+n.id+'">'+opts(ST().map(s=>s[0]),n.v)+'</select>':n.k==='asig'?'<select class="in" id="fv_'+n.id+'" data-a="fval" data-id="'+n.id+'">'+opts(B().asig.equipos.map(t=>t.name),n.v)+'</select>':'<input class="in" id="fv_'+n.id+'" value="'+esc(n.v)+'" data-a="fval" data-id="'+n.id+'">')+'</div>';
+  if(n.k==='msg')h+='<span class="small">Puedes escribir {nombre} para usar el nombre del cliente.</span>';
+ }
+ return h+'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="fmove" data-id="'+n.id+'" data-d="-1">Subir</button><button class="btn sm" data-a="fmove" data-id="'+n.id+'" data-d="1">Bajar</button><button class="btn sm d" data-a="fdel" data-id="'+n.id+'">Quitar paso</button></div>';
+}
+function vFlows(){
+ const b=B(),f=b.flows.find(x=>x.id===b.flowSel)||b.flows[0];
+ const tabs='<div class="tabs-row">'+b.flows.map(x=>'<button class="pill'+(x.id===f.id?' on':'')+'" data-a="fsel" data-id="'+x.id+'">'+esc(x.name)+(x.on?'':' (apagado)')+'</button>').join('')+'<button class="btn" data-a="fnew">Nuevo flujo</button></div>';
+ const t=TRIG.find(x=>x[0]===f.trig),needV=['etapa','sinresp','etiqueta','fecha'].includes(f.trig);
+ const run=S.flowRun?'<div class="card" style="border-color:var(--y)"><b>Resultado de la prueba</b><ol class="sub" style="line-height:1.8;margin:8px 0 0;padding-left:20px">'+S.flowRun.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></div>':'';
+ return '<div class="fbw"><div class="fbt"><div><h1 style="font-size:20px">Flujos de '+esc(b.name)+'</h1></div>'+tabs+'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><div class="kv" style="min-width:220px"><label class="k" for="fl_n">NOMBRE DEL FLUJO</label><input class="in" style="min-height:40px" id="fl_n" value="'+esc(f.name)+'" data-a="fname"></div><button class="btn sm'+(f.on?' p':'')+'" data-a="fon">'+(f.on?'Flujo activo':'Flujo apagado')+'</button><button class="btn sm" data-a="ftest" data-r="1">Probar: el cliente responde</button><button class="btn sm" data-a="ftest" data-r="0">Probar: no responde</button><button class="btn sm d" data-a="fdelflow">Eliminar</button></div></div>'+
+ '<div class="fbm"><div class="fcv" id="fcv"><div class="cn"><button class="nd ct'+(S.fnode==='trigger'?' on':'')+'" data-a="fselnode" data-id="trigger"><span class="nk">CUANDO</span><span class="nt">'+esc(t?t[1]:'')+(needV&&f.tv?': '+esc(f.tv):'')+'</span></button></div>'+fnodes(f,f.steps,'root')+'<div class="cn"><div class="fend">Fin del flujo</div></div></div><aside class="fpn">'+fpanel(f)+run+'</aside></div></div>';
+}
+
+/* ---------- configuración: asignación, avisos, migrar ---------- */
+function vAsig(){
+ const b=B(),A=b.asig,allP=S.acct.users.map(u=>u.name);
+ const teams=A.equipos.map(t=>'<tr><th scope="row">'+esc(t.name)+'</th><td>'+t.m.map(m=>'<span class="chip c-no" style="margin:0 4px 4px 0">'+esc(m)+' <button data-a="tmdel" data-t="'+t.id+'" data-m="'+esc(m)+'" aria-label="Quitar a '+esc(m)+'" style="background:none;border:0;color:inherit;cursor:pointer">✕</button></span>').join('')+'</td><td><select class="in" style="min-height:38px" id="tm_'+t.id+'">'+opts(allP,fv('tm_'+t.id,allP[0]))+'</select> <button class="btn sm" data-a="tmadd" data-t="'+t.id+'">Agregar</button></td></tr>').join('');
+ const rules=A.reglas.map(r=>'<tr><th scope="row">'+MOTIVOS[r.motivo]+'</th><td><select class="in" style="min-height:38px" data-a="rueq" data-id="'+r.id+'">'+opts(A.equipos.map(t=>[t.id,t.name]),r.eq)+'</select></td><td><button class="btn sm d" data-a="rudel" data-id="'+r.id+'">Quitar</button></td></tr>').join('');
+ return '<div class="card" style="display:flex;flex-direction:column;gap:14px"><h2>Cómo se reparten las conversaciones</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px"><div class="kv"><label class="k" for="as_m">MODO</label><select class="in" id="as_m" data-a="asf" data-f="modo">'+opts([['reparto','Por turnos, una a cada persona'],['carga','A quien tenga menos conversaciones'],['manual','Sin asignar, queda en la cola']],A.modo)+'</select></div><div class="kv"><label class="k" for="as_s">TIEMPO MÁXIMO PARA RESPONDER (MIN)</label><input class="in" id="as_s" type="number" min="1" value="'+A.sla+'" data-a="asf" data-f="sla"></div><div class="kv"><label class="k" for="as_f">FUERA DE HORARIO</label><select class="in" id="as_f" data-a="asf" data-f="fuera">'+opts([['agente','Atiende el agente y deja los datos'],['cola','Queda en la cola hasta mañana']],A.fuera)+'</select></div></div><span class="sub">Si nadie responde dentro del tiempo máximo, el sistema avisa al supervisor por correo.</span></div>'+
+ '<h2>Equipos</h2><table class="t"><thead><tr><th scope="col" style="width:26%">EQUIPO</th><th scope="col" style="width:40%">PERSONAS</th><th scope="col" style="width:34%">AGREGAR</th></tr></thead><tbody>'+teams+'</tbody></table>'+
+ '<h2>Reglas</h2><table class="t"><thead><tr><th scope="col" style="width:50%">CUANDO</th><th scope="col" style="width:35%">ASIGNAR A</th><th scope="col" style="width:15%">ACCIÓN</th></tr></thead><tbody>'+(rules||'<tr><td>Sin reglas</td><td></td><td></td></tr>')+'</tbody></table>'+
+ '<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end"><div class="kv"><label class="k" for="ru_m">NUEVA REGLA: CUANDO</label><select class="in" id="ru_m" style="min-width:280px">'+opts(Object.keys(MOTIVOS).map(k=>[k,MOTIVOS[k]]),fv('ru_m','escalado'))+'</select></div><div class="kv"><label class="k" for="ru_e">ASIGNAR A</label><select class="in" id="ru_e" style="min-width:200px">'+opts(A.equipos.map(t=>[t.id,t.name]),fv('ru_e',A.equipos[0].id))+'</select></div><button class="btn p" data-a="ruadd">Agregar regla</button></div><span class="sub">Pruébalo en la Bandeja: escribe un mensaje que el agente no sepa responder y mira a quién se asigna.</span>';
+}
+function vNotif(){
+ const n=S.acct.notif,items=[['venta','Se cierra una venta'],['pago','Hay un pago por verificar'],['aprob','Hay una aprobación pendiente'],['escal','El agente escala una conversación'],['semanal','Resumen semanal de ventas']];
+ return '<div class="card" style="display:flex;flex-direction:column;gap:6px;max-width:760px"><h2>Avisos por correo</h2><span class="sub">Llegan a '+esc(S.acct.mail)+'.</span>'+items.map(i=>'<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-a="nset" data-k="'+i[0]+'"'+(n.mail[i[0]]?' checked':'')+'> '+i[1]+'</label>').join('')+'</div>'+
+ '<div class="card" style="display:flex;flex-direction:column;gap:10px;max-width:760px"><h2>Avisos en la computadora</h2><span class="sub">Aparecen mientras tengas Trato abierto en el navegador. La versión móvil llegará después.</span><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="chip '+(n.desk?'c-ag':'c-no')+'">'+(n.desk?'Activados':'Desactivados')+'</span><button class="btn sm p" data-a="deskon">'+(n.desk?'Desactivar':'Activar en este equipo')+'</button></div></div>';
+}
+function vMig(){
+ return '<div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:900px"><h2>Traer tus datos desde otra plataforma</h2><div class="kv" style="max-width:320px"><label class="k" for="mg_o">¿DE DÓNDE VIENES?</label><select class="in" id="mg_o">'+opts(['Respond.io','Kommo','Wati','HubSpot','Excel o CSV','Otra plataforma'],fv('mg_o','Respond.io'))+'</select></div><span class="sub">Cada plataforma exporta distinto. Exporta tus contactos a CSV y súbelos aquí; después revisas el mapeo antes de importar. El historial de chats solo se puede traer si tu plataforma lo exporta.</span><span class="sub">Si tu número de WhatsApp está en otro proveedor, la transferencia con Meta tiene sus propios pasos: los guiamos al conectar el canal.</span></div>'+impUI('mig');
+}
+/* ---------- contactos ---------- */
+function vCtc(){
+ const b=B();const q=norm(S.q||'');
+ const ps=b.ppl.filter(p=>!q||norm(p.name+' '+p.phone+' '+(p.mail||'')+' '+(p.tags||[]).join(' ')).includes(q));
+ const rows=ps.slice(0,60).map(p=>{const l=b.sales.filter(s=>s.pid===p.id),st=pstat(b,p),cv=b.convs.find(c=>c.pid===p.id);return '<tr class="clk" data-a="'+(cv?'open':'noconv')+'"'+(cv?' data-id="'+cv.id+'"':'')+'><th scope="row">'+esc(p.name)+'<div class="small">'+esc(p.doc?'DNI/RUC '+p.doc:'')+(p.erp?' · ERP '+esc(p.erp):'')+'</div></th><td>'+esc(p.phone)+'</td><td><span class="chip '+PST[st]+'">'+st+'</span></td><td>'+l.length+' · '+money(l.reduce((a,s)=>a+s.monto,0))+'</td><td>'+(p.tags||[]).map(t=>'<span class="chip c-no" style="margin-right:4px">'+esc(t)+'</span>').join('')+'</td></tr>'}).join('');
+ return '<div class="pad"><div><h1>Contactos de '+esc(b.name)+'</h1><div class="sub">El estado de cada persona se calcula solo a partir de sus compras: lead, cliente, recurrente o inactivo.</div></div><input class="in" id="sq" placeholder="Buscar por nombre, teléfono, correo o etiqueta" value="'+esc(S.q||'')+'" style="max-width:420px"><table class="t"><thead><tr><th scope="col" style="width:26%">NOMBRE</th><th scope="col" style="width:18%">TELÉFONO</th><th scope="col" style="width:14%">ESTADO</th><th scope="col" style="width:20%">COMPRAS</th><th scope="col" style="width:22%">ETIQUETAS</th></tr></thead><tbody>'+(rows||'<tr><td>Sin resultados</td><td></td><td></td><td></td><td></td></tr>')+'</tbody></table></div>';
+}
+
+/* ---------- render ---------- */
+function render(){
+ const ae=document.activeElement;const aid=ae&&ae.id;const pos=ae&&ae.selectionStart;const fc=document.getElementById('fcv'),fst=fc?[fc.scrollTop,fc.scrollLeft]:null;
+ if(S.page!=='app'){const sc=document.querySelector('.site'),t0=sc?sc.scrollTop:0;document.getElementById('app').innerHTML=S.page==='login'?pLogin():pSite();const s2=document.querySelector('.site');if(s2)s2.scrollTop=t0;if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}return}
+ const v={inbox:vInbox,pipe:vPipe,appr:vAppr,agent:vAgent,kb:vKb,ctc:vCtc,bc:vBc,set:vSet,start:vStart,ventas:vVentas,rep:vRep,flows:vFlows}[S.view]();
+ document.getElementById('app').innerHTML=nav()+'<main>'+topbar()+'<div class="view" id="vw">'+v+'</div></main>';
+ const m=document.getElementById('msgs');if(m)m.scrollTop=m.scrollHeight;const fc2=document.getElementById('fcv');if(fc2&&fst){fc2.scrollTop=fst[0];fc2.scrollLeft=fst[1]}
+ if(aid){const e=document.getElementById(aid);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}
+ try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>JSON.parse(JSON.stringify(S)))}catch(x){}
+}
+
+/* ---------- eventos ---------- */
+const H={
+ view:e=>{S.view=e.dataset.v;render()},
+ brand:e=>{S.brand=e.dataset.b;S.sel=B().convs[0].id;S.test=null;render()},
+ pause:()=>{S.paused=!S.paused;log(S.paused?'agente_pausado':'agente_reactivado','Por Angel Maco');render()},
+ filter:e=>{S.filter=e.dataset.f;render()},
+ sel:e=>{S.sel=e.dataset.id;conv(S.sel).unread=0;render()},
+ open:e=>{S.sel=e.dataset.id;S.view='inbox';const c=conv(S.sel);if(c)c.unread=0;render()},
+ take:takeControl,give:giveBack,
+ sendhu:()=>humanSays(S.drafts.hu||''),
+ sendcl:()=>clientSays(S.drafts.cl||''),
+ webhook:webhookPaid,voucher:sendVoucher,
+ ok:e=>resolve(e.dataset.id,true),no:e=>resolve(e.dataset.id,false),
+ toggledoc:e=>{const d=B().kb.find(x=>x.id===e.dataset.id);d.on=!d.on;log(d.on?'documento_activado':'documento_desactivado',d.name);S.test=null;render()},
+ deldoc:e=>{const b=B();b.kb=b.kb.filter(x=>x.id!==e.dataset.id);toast('Documento quitado');render()},
+ pick:()=>document.getElementById('fi').click(),
+ showpaste:()=>{S.src='text';render()},cancelpaste:()=>{S.src=null;render()},
+ savepaste:()=>{const n=(S.drafts.pn||'').trim()||'Texto pegado',t=(S.drafts.pt||'').trim();if(!t){toast('Pega algún texto primero');return}S.src=null;S.drafts.pn='';S.drafts.pt='';addDoc(n,t,true)},
+ test:()=>{const q=(S.drafts.tq||'').trim();if(q)runTest(q)},
+ answer:e=>{B().answering=+e.dataset.i;render()},
+ saveans:e=>{
+  const b=B(),i=+e.dataset.i,t=(S.drafts.ansv||'').trim();if(!t){toast('Escribe la respuesta');return}
+  let d=b.kb.find(x=>x.name==='Respuestas del equipo');
+  if(!d){d={id:nid('d'),name:'Respuestas del equipo',topic:'Preguntas frecuentes',vig:'Sin vencimiento',on:true,meta:'Escritas a mano',chunks:[]};b.kb.unshift(d)}
+  d.chunks.push({p:1,t,k:b.unans[i]});b.unans.splice(i,1);b.answering=-1;S.drafts.ansv='';
+  log('conocimiento_agregado','Respuesta nueva del equipo',b);toast('Guardado: el agente ya puede responderlo');render();
+ }
+};
+function onChange(el){
+ const a=el.dataset.a,b=B();
+ if(a==='stname'){const s=b.stages.find(x=>x.id===el.dataset.id),nw=el.value.trim();if(!s||!nw||nw===s.name){render();return true}if(b.stages.some(x=>x!==s&&x.name.toLowerCase()===nw.toLowerCase())){toast('Ya existe una etapa con ese nombre');render();return true}const old=s.name;s.name=nw;b.convs.forEach(c=>{if(c.stage===old)c.stage=nw});refStage(b,old,nw);render();return true}
+ if(el.id==='fimp'){readImp(el.files[0],el.dataset.kind);return true}
+ if(el.id&&el.id.indexOf('mp_')===0&&S.imp){S.imp.map[el.id.slice(3)]=el.value;render();return true}
+ if(a==='vf'){b.sv[el.dataset.f]=el.dataset.f==='per'?+el.value:el.value;render();return true}
+ if(a==='repf'){b.rep[el.dataset.f]=el.dataset.f==='per'?+el.value:el.value;render();return true}
+ if(a==='wset'){const it=b.rep.items.find(x=>x.id===el.dataset.w),f=el.dataset.f;it[f]=(f==='size')?+el.value:el.value;render();return true}
+ if(a==='erpf'){b.erp[el.dataset.f]=el.value;return true}
+ if(a==='erpc'){b.erp[el.dataset.f]=el.checked;return true}
+ if(a==='nset'){S.acct.notif.mail[el.dataset.k]=el.checked;return true}
+ if(a==='asf'){b.asig[el.dataset.f]=el.dataset.f==='sla'?(+el.value||15):el.value;toast('Regla de reparto actualizada');return true}
+ if(a==='rueq'){b.asig.reglas.find(r=>r.id===el.dataset.id).eq=el.value;return true}
+ const f=b.flows.find(x=>x.id===b.flowSel)||b.flows[0];
+ if(a==='fname'){f.name=el.value||'Flujo';render();return true}
+ if(a==='ftrig'){f.trig=el.value;f.tv='';render();return true}
+ if(a==='ftv'){f.tv=el.value;render();return true}
+ if(a==='fval'){const loc=findLoc(f.steps,el.dataset.id);if(loc)loc[0][loc[1]].v=el.value;return true}
+ return false;
+}
+Object.assign(H,{
+ goto:e=>{const v=e.dataset.v,t=e.dataset.t;S.view=v;if(v==='set'&&t)S.set=t;if(v==='ventas'&&t)S.vTab=t;render()},
+ savevende:()=>{const b=B(),l=['wa','tienda','reservas','manual'].filter(k=>fv('vd_'+k,b.vende.includes(k)));if(!l.length){toast('Elige al menos un canal de venta');return}b.vende=l;b.rubro=fv('vd_rubro',b.rubro);toast('Guardado: acciones de '+RUBROS[b.rubro].label);render()},
+ setupagent:()=>{B().setup.agent=true;render()},
+ asistente:()=>{
+  const b=B(),t=norm(fv('as_t','')),M=[['hoteleria',/hotel|hospedaje|turismo|hostal|playa/],['marketing',/agencia|marketing|consultor|servicio/],['retail',/tienda|ropa|zapato|producto|ecommerce/],['salud',/clinica|dental|salud|spa|masaje|consultorio/],['inmobiliaria',/inmobiliaria|terreno|departamento|lote/],['restaurante',/restaurante|comida|delivery|cafe/],['educacion',/curso|academia|educacion|clases/]];
+  const m=M.find(x=>x[1].test(t));if(!m){toast('Cuéntame un poco más sobre el negocio');return}
+  b.rubro=m[0];b.vende=['wa'].concat(/tienda|ecommerce|web/.test(t)?['tienda']:[],/hotel|reserva|hospedaje/.test(t)?['reservas']:[]);
+  log('asistente_configuro',RUBROS[m[0]].label,b);toast('Listo: rubro '+RUBROS[m[0]].label+', '+RUBROS[m[0]].acts.length+' acciones y un flujo de seguimiento');render()},
+ vtab:e=>{S.vTab=e.dataset.t;render()},
+ vform:()=>{S.vForm=!S.vForm;render()},
+ regmanual:()=>{S.vTab='ventas';S.vForm=true;render()},
+ saleSel:e=>{B().saleSel=e.dataset.id;render()},saleClose:()=>{B().saleSel=null;render()},
+ savesale:()=>{
+  const b=B(),n=(S.drafts.rv_n||'').trim(),m=parseFloat(S.drafts.rv_m);if(!n||!(m>0)){toast('Pon el cliente y un monto válido');return}
+  let p=b.ppl.find(x=>norm(x.name)===norm(n));const nuevo=!p;if(!p){p={id:nid('p'),name:n,phone:'',mail:'',doc:'',erp:'',tags:[]};b.ppl.push(p)}
+  const can=S.drafts.rv_c||'manual';
+  addSale(b,{pid:p.id,canal:can,prod:(S.drafts.rv_p||'').trim()||'Venta',monto:Math.round(m),origen:S.drafts.rv_o||'Directo',closer:can==='wa-agente'?'agente':can==='tienda'||can==='reservas'||can==='erp'?'web':'equipo',pago:S.drafts.rv_pay||'Efectivo'});
+  ['rv_n','rv_p','rv_m'].forEach(k=>S.drafts[k]='');S.vForm=false;toast(nuevo?'Venta guardada con un contacto nuevo':'Venta unida al contacto existente');render()},
+ simtienda:()=>simOrder('tienda'),simreserva:()=>simOrder('reservas'),
+ erphook:()=>{const E=B().erp;E.hook=!E.hook;E.via=E.hook?'hook':(E.via==='hook'?'':E.via);render()},
+ erptest:()=>{const b=B(),p=b.ppl[Math.floor(Math.random()*b.ppl.length)];addSale(b,{pid:p.id,canal:'erp',prod:'Venta de prueba del ERP',monto:500,origen:'Directo',closer:'web',pago:'Registrada en el ERP',erp:true});toast('Llegó una venta del ERP y se unió a '+p.name);render()},
+ impsample:e=>{const k=e.dataset.kind;setImp(k,SAMPLE[k],k==='mig'?'contactos_ejemplo.csv':'ventas_erp_ejemplo.csv')},
+ imppick:()=>{const i=document.getElementById('fimp');if(i)i.click()},
+ impgo:runImp,impreset:()=>{S.imp=null;render()},
+ impundo:()=>{const b=B(),r=S.imp.res;b.sales=b.sales.filter(s=>!r.ids.includes(s.id));b.ppl=b.ppl.filter(p=>!r.pids.includes(p.id));b.dups=b.dups.filter(d=>!r.dids.includes(d.id));if(S.imp.kind==='mig')b.migrated=Math.max(0,b.migrated-r.nuevas-r.unidas);S.imp=null;toast('Importación deshecha');render()},
+ dupsame:e=>{const b=B(),d=b.dups.find(x=>x.id===e.dataset.id),p=b.ppl.find(x=>x.id===d.pid);if(!p.mail&&d.row.mail)p.mail=d.row.mail;if(!p.doc&&d.row.doc)p.doc=d.row.doc;if(!p.erp)p.erp='C'+(b.ppl.length+100);addSale(b,{pid:p.id,canal:'erp',prod:d.row.prod,monto:d.row.monto,date:d.row.date,origen:'Directo',closer:'web',pago:'Registrada en el ERP',erp:true});b.dups=b.dups.filter(x=>x.id!==d.id);toast('Unidas: la venta quedó en la ficha de '+p.name);render()},
+ dupdiff:e=>{const b=B(),d=b.dups.find(x=>x.id===e.dataset.id);const p={id:nid('p'),name:d.row.name,phone:d.row.phone,mail:d.row.mail,doc:d.row.doc,erp:'C'+(b.ppl.length+100),tags:['Importado']};b.ppl.push(p);addSale(b,{pid:p.id,canal:'erp',prod:d.row.prod,monto:d.row.monto,date:d.row.date,origen:'Directo',closer:'web',pago:'Registrada en el ERP',erp:true});b.dups=b.dups.filter(x=>x.id!==d.id);toast('Contacto nuevo creado');render()},
+ noconv:()=>toast('Este contacto aún no tiene conversación en WhatsApp'),
+ repedit:()=>{const R=B().rep;R.edit=!R.edit;render()},
+ wmove:e=>{const l=B().rep.items,i=l.findIndex(x=>x.id===e.dataset.w),j=i+ +e.dataset.d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];render()},
+ wdel:e=>{const R=B().rep;R.items=R.items.filter(x=>x.id!==e.dataset.w);render()},
+ wadd:()=>{const R=B().rep,t=fv('wa_t','kpi'),D={kpi:{title:'Nuevo indicador',m:'n',size:1},chart:{title:'Nuevo gráfico',m:'monto',by:'origen',view:'barras',size:2},roi:{title:'Origen y costo por venta',size:2},embudo:{title:'Embudo de ventas',size:2},status:{title:'Estado de los contactos',size:1},calidad:{title:'Calidad del agente',size:1},costos:{title:'Costos frente a ventas',size:2}};R.items.push(Object.assign({id:nid('w'),type:t},D[t]));toast('Agregado al final del panel');render()},
+ fsel:e=>{B().flowSel=e.dataset.id;S.flowRun=null;render()},
+ fnew:()=>{const b=B(),f={id:nid('f'),name:'Flujo nuevo',on:false,trig:'nueva',tv:'',steps:[]};b.flows.push(f);b.flowSel=f.id;S.flowRun=null;render()},
+ fon:()=>{const b=B(),f=b.flows.find(x=>x.id===b.flowSel)||b.flows[0];f.on=!f.on;render()},
+ fdelflow:()=>{const b=B();if(b.flows.length<2){toast('Debe quedar al menos un flujo');return}b.flows=b.flows.filter(x=>x.id!==b.flowSel);b.flowSel=b.flows[0].id;render()},
+ ftest:e=>{const b=B(),f=b.flows.find(x=>x.id===b.flowSel)||b.flows[0],t=TRIG.find(x=>x[0]===f.trig),out=['Disparador: '+t[1]+(f.tv?' ('+f.tv+')':'')];simFlow(f.steps,e.dataset.r==='1',out);if(out.length===1)out.push('El flujo no tiene pasos todavía');S.flowRun=out;render()},
+ fadd:e=>{const b=B(),f=b.flows.find(x=>x.id===b.flowSel)||b.flows[0],k=document.getElementById(e.dataset.s).value,n={id:nid('n'),k,v:STEPDEF[k]};if(k==='cond'){n.yes=[];n.no=[]}const l=listAt(f,e.dataset.p);if(l)l.push(n);render()},
+ fmove:e=>{const b=B(),f=b.flows.find(x=>x.id===b.flowSel)||b.flows[0],loc=findLoc(f.steps,e.dataset.id);if(!loc)return;const l=loc[0],i=loc[1],j=i+ +e.dataset.d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];render()},
+ fdel:e=>{const b=B(),f=b.flows.find(x=>x.id===b.flowSel)||b.flows[0],loc=findLoc(f.steps,e.dataset.id);if(loc){loc[0].splice(loc[1],1);render()}},
+ tmadd:e=>{const A=B().asig,t=A.equipos.find(x=>x.id===e.dataset.t),v=fv('tm_'+t.id,S.acct.users[0].name);if(!t.m.includes(v))t.m.push(v);render()},
+ tmdel:e=>{const t=B().asig.equipos.find(x=>x.id===e.dataset.t);t.m=t.m.filter(x=>x!==e.dataset.m);render()},
+ rudel:e=>{const A=B().asig;A.reglas=A.reglas.filter(r=>r.id!==e.dataset.id);render()},
+ ruadd:()=>{const A=B().asig;A.reglas.push({id:nid('r'),motivo:fv('ru_m','escalado'),eq:fv('ru_e',A.equipos[0].id)});toast('Regla agregada');render()},
+ iasug:()=>{const b=B(),c=conv(S.sel),last=c.msgs.filter(m=>m.f==='client').slice(-1)[0];if(!last){toast('Aún no hay mensajes del cliente');return}const r=search(b,last.t);S.drafts.hu=r?r.c.t:'Hola '+c.name.split(' ')[0]+', gracias por escribir. Reviso tu consulta y te confirmo en breve.';toast(r?'Sugerencia basada en '+r.d.name:'No encontré el dato en las fuentes: revisa antes de enviar');render()},
+ iasum:()=>{const c=conv(S.sel),cl=c.msgs.filter(m=>m.f==='client').slice(-3).map(m=>m.t.slice(0,70));say(c,'note','Resumen: '+c.name+' está en '+c.stage+' por '+money(c.value)+'. Dijo: '+(cl.join(' / ')||'sin mensajes')+'. '+(c.handler==='human'?'La atiende una persona.':'La atiende el agente.'));render()},
+ iatone:()=>{const c=conv(S.sel),t=(S.drafts.hu||'').trim();if(!t){toast('Escribe primero un borrador');return}const body=t.charAt(0).toLowerCase()+t.slice(1);S.drafts.hu='Hola '+c.name.split(' ')[0]+', '+body.replace(/[.!]*$/,'')+'. Quedo atento a cualquier consulta.';render()},
+ snip:e=>{S.drafts.hu=B().snips[+e.dataset.i][1];render()},
+ deskon:()=>{const n=S.acct.notif;if(n.desk){n.desk=false;render();return}try{Notification.requestPermission().then(p=>{n.desk=p==='granted';toast(n.desk?'Avisos activados en este equipo':'El navegador no dio permiso para los avisos');render()})}catch(e){toast('Este navegador no permite avisos aquí')}}
+});
+function simOrder(canal){
+ const b=B(),R=Math.random,existing=R()<0.5,p=existing?b.ppl[Math.floor(R()*b.ppl.length)]:{id:nid('p'),name:['Cliente web '+Math.floor(R()*900+100)][0],phone:'+51 9'+String(Math.floor(R()*1e8)).padStart(8,'0'),mail:'',doc:'',erp:'',tags:[]};
+ if(!existing)b.ppl.push(p);
+ const prod=canal==='tienda'?'Pedido web #'+Math.floor(R()*9000+1000):'Reserva web 2 noches',monto=canal==='tienda'?Math.round(R()*300+80):1240;
+ addSale(b,{pid:p.id,canal,prod,monto,origen:['Google Ads','Meta Ads: Verano 2027','Orgánico'][Math.floor(R()*3)],closer:'web',pago:'Tarjeta web',erp:false});
+ toast(existing?'Llegó un '+(canal==='tienda'?'pedido':'una reserva')+' y se unió a '+p.name:'Llegó un '+(canal==='tienda'?'pedido':'una reserva')+' de una persona nueva: se creó el contacto');render();
+}
+
+Object.assign(H,{
+ stedit:()=>{S.pEdit=!S.pEdit;render()},
+ stmove:e=>{const L=B().stages,i=L.findIndex(x=>x.id===e.dataset.id),z=L[i].zone,d=+e.dataset.d;let j=i+d;while(j>=0&&j<L.length&&L[j].zone!==z)j+=d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];render()},
+ stdel:e=>{const b=B(),L=b.stages,i=L.findIndex(x=>x.id===e.dataset.id),s=L[i];if(!s||s.role)return;const dest=L.slice(0,i).reverse().find(x=>x.zone===s.zone)||L.find(x=>x.zone===s.zone&&x!==s);b.convs.forEach(c=>{if(c.stage===s.name)c.stage=dest.name});refStage(b,s.name,dest.name);L.splice(i,1);toast('Etapa quitada. Sus negocios pasaron a '+dest.name);render()},
+ stadd:e=>{const b=B(),z=e.dataset.z,L=b.stages;let name='Etapa nueva',n=2;while(L.some(x=>x.name===name))name='Etapa nueva '+n++;let idx=-1;L.forEach((x,i)=>{if(x.zone===z)idx=i});L.splice(idx+1,0,{id:nid('s'),name,zone:z,role:''});render()},
+ go:e=>{S.page=e.dataset.p;S.loginErr='';render();const w=document.querySelector('.site,.lgw');if(w)w.scrollTop=0},
+ scrollto:e=>{const el=document.getElementById(e.dataset.t);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},
+ dologin:()=>{const u=(S.drafts.lg_u||'').trim().toLowerCase(),p=S.drafts.lg_p||'';if(u==='buzz'&&p==='buzz'){S.page='app';S.view='start';S.loginErr='';S.drafts.lg_u='';S.drafts.lg_p='';render()}else{S.loginErr='Usuario o contraseña incorrectos. Usa buzz y buzz.';render()}},
+ logout:()=>{S.page='site';render()},
+ fplus:e=>{const id=e.dataset.p+'|'+e.dataset.i;S.fpick=S.fpick===id?null:id;render()},
+ fins:e=>{const b=B(),f=b.flows.find(x=>x.id===b.flowSel)||b.flows[0],[key,i]=S.fpick.split('|'),k=e.dataset.k,n={id:nid('n'),k,v:STEPDEF[k]};if(k==='cond'){n.yes=[];n.no=[]}const l=listAt(f,key);if(l)l.splice(+i,0,n);S.fpick=null;S.fnode=n.id;render()},
+ fselnode:e=>{S.fnode=e.dataset.id;S.fpick=null;render()},
+ showtext:()=>{S.src='text';render()},
+ showlink:()=>{S.src='link';render()},
+ showqa:()=>{S.src='qa';render()},
+ pickmedia:()=>document.getElementById('fm').click(),
+ drive:()=>{if(B().ch.gd.on){toast('Google Drive conectado (demo): elige una carpeta en la versión real')}else{S.view='set';S.set='canales';toast('Conecta Google Drive en Canales');render()}},
+ savelink:()=>{const u=(S.drafts.lk||'').trim();if(!u){toast('Pega un enlace');return}S.src=null;S.drafts.lk='';addDoc(u,'',false,{meta:'Enlace web, se relee cada semana',topic:'Web'})},
+ saveqa:()=>{const q=(S.drafts.qq||'').trim(),r=(S.drafts.qr||'').trim();if(!q||!r){toast('Escribe la pregunta y la respuesta');return}
+  const b=B();let d=b.kb.find(x=>x.name==='Preguntas y respuestas');
+  if(!d){d={id:nid('d'),name:'Preguntas y respuestas',topic:'Preguntas frecuentes',vig:'Sin vencimiento',on:true,meta:'Escritas a mano',chunks:[]};b.kb.unshift(d)}
+  d.chunks.push({p:1,t:r,k:q});S.src=null;S.drafts.qq='';S.drafts.qr='';log('conocimiento_agregado','Pregunta y respuesta nueva',b);toast('Guardado: el agente ya puede responderlo');render()},
+ rubro:()=>{},
+ delcus:e=>{const b=B();b.custom=b.custom.filter(a=>a.k!==e.dataset.k);toast('Acción quitada');render()},
+ addcus:()=>{
+  const b=B(),d=S.drafts,n=(d.ca_n||'').trim(),kw=(d.ca_k||'').split(',').map(s=>norm(s.trim())).filter(Boolean);
+  if(!n||!kw.length){toast('Pon un nombre y al menos una palabra que la active');return}
+  b.custom.push({k:nid('x'),label:n,mode:d.ca_m||'auto',kw:kw.map(escRe).join('|'),reply:(d.ca_r||'').trim()||('Listo: '+n+'.'),stage:d.ca_s||'',appr:n});
+  ['ca_n','ca_k','ca_r'].forEach(k=>d[k]='');log('accion_creada',n,b);toast('Acción creada: pruébala en la Bandeja');render()},
+ bctab:e=>{S.bcTab=e.dataset.t;render()},
+ cancelbc:e=>{const b=B(),x=b.bc.find(y=>y.id===e.dataset.id);x.st='Cancelada';b.appr.forEach(a=>{if(a.bid===x.id&&a.st==='p')a.st='no'});log('difusion_cancelada',x.name,b);render()},
+ addbc:()=>{
+  const b=B(),d=S.drafts,name=(d.bn||'').trim();if(!name){toast('Ponle un nombre a la difusión');return}
+  const seg=SEGS[+(d.bs||0)],tp=d.bt||(b.tpls.find(t=>t.st==='Aprobada')||{}).name;
+  if(!tp){toast('Necesitas una plantilla aprobada');return}if(!d.bd){toast('Elige la fecha');return}
+  const m=modeOf(b,CORE.find(a=>a.k==='send_broadcast'));if(m==='forbidden'){toast('Las difusiones están prohibidas en la política del agente');return}
+  const x={id:nid('bc'),name,seg:seg[0],tpl:tp,when:d.bd+' '+(d.bh||'09:00'),n:seg[1],st:m==='approval'?'Pendiente de aprobación':'Programada'};
+  b.bc.unshift(x);
+  if(m==='approval')b.appr.unshift({id:nid('a'),type:'broadcast',bid:x.id,st:'p',title:'Difusión: '+name,det:'Plantilla "'+tp+'" a '+seg[1]+' contactos con consentimiento, el '+x.when+'. Costo estimado '+money(Math.round(seg[1]*COST))+' (referencial).'});
+  d.bn='';log('programar_difusion',name+', '+seg[1]+' contactos',b);toast(m==='approval'?'Difusión enviada a Aprobaciones':'Difusión programada');render()},
+ addtpl:()=>{
+  const b=B(),d=S.drafts,n=(d.tn||'').trim().toLowerCase().replace(/\s+/g,'_'),t=(d.tb||'').trim();if(!n||!t){toast('Pon nombre y texto');return}
+  const x={name:n,cat:d.tc||'Marketing',st:'En revisión',body:t};b.tpls.unshift(x);d.tn='';d.tb='';toast('Plantilla enviada a Meta para revisión');render();
+  setTimeout(()=>{x.st='Aprobada';toast('Meta aprobó la plantilla '+n+' (demo)');render()},3500)},
+ settab:e=>{S.set=e.dataset.t;render()},
+ savecuenta:()=>{const m={emp:'ac_emp',mail:'ac_mail',tel:'ac_tel',tz:'ac_tz',lang:'ac_lang',cur:'ac_cur',h1:'ac_h1',h2:'ac_h2'};Object.keys(m).forEach(k=>{if(S.drafts[m[k]]!==undefined)S.acct[k]=S.drafts[m[k]]});S.acct.saved=true;toast('Cuenta guardada');render()},
+ savefact:()=>{const m={ruc:'fb_ruc',rs:'fb_rs',dir:'fb_dir'};Object.keys(m).forEach(k=>{if(S.drafts[m[k]]!==undefined)S.acct[k]=S.drafts[m[k]]});toast('Datos de facturación guardados');render()},
+ plan:e=>{S.acct.plan=e.dataset.p;toast('Plan cambiado a '+e.dataset.p+' (demo)');render()},
+ card:()=>{S.acct.card='Visa •••• 4242 (tarjeta de prueba)';toast('Se abriría la ventana segura del proveedor de pagos. En la demo se usa una tarjeta de prueba.');render()},
+ invite:()=>{const d=S.drafts,mail=(d.iv_mail||'').trim();if(!/.+@.+\..+/.test(mail)){toast('Escribe un correo válido');return}
+  const marcas=Object.keys(S.brands).filter(k=>d['iv_'+k]!==false);if(!marcas.length){toast('Elige al menos una marca');return}
+  S.acct.users.push({id:nid('u'),name:mail.split('@')[0],mail,rol:d.iv_rol||'Agente humano',marcas,st:'Invitación enviada'});d.iv_mail='';toast('Invitación enviada (demo)');render()},
+ deluser:e=>{S.acct.users=S.acct.users.filter(u=>u.id!==e.dataset.id);toast('Persona quitada');render()},
+ chconn:e=>{const b=B(),k=e.dataset.k,c=CHS.find(x=>x[0]===k),s=b.ch[k];s.on=!s.on;s.det=s.on?c[4]:'';log(s.on?'canal_conectado':'canal_desconectado',c[1],b);toast(s.on?c[1]+' conectado (demo)':c[1]+' desconectado');render()}
+});
+
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('[data-a]');if(!el||el.tagName==='SELECT'||el.tagName==='INPUT')return;
+ const f=H[el.dataset.a];if(f)f(el);
+});
+document.addEventListener('change',ev=>{
+ const el=ev.target;
+ if(onChange(el))return;
+ if(el.id==='fi'){readFile(el.files[0]);return}
+ if(el.id==='fm'){const f=el.files[0];if(f)addDoc(f.name,'',false,{meta:'Archivo multimedia que el agente puede enviar',topic:'Medios'});return}
+ if(el.dataset.a==='rubro'){B().rubro=el.value;toast('Acciones de '+RUBROS[el.value].label+' cargadas');log('rubro_cambiado',RUBROS[el.value].label);render();return}
+ if(el.dataset.a==='urole'){S.acct.users.find(u=>u.id===el.dataset.id).rol=el.value;toast('Rol actualizado');return}
+ if(el.dataset.a==='tfa'){S.acct.tfa=el.checked;toast(el.checked?'Verificación en dos pasos activada':'Verificación en dos pasos desactivada');return}
+ if(el.dataset.a==='bsel'){S.drafts.bs=el.value;render();return}
+ if(el.id&&!el.dataset.a){S.drafts[el.id]=el.type==='checkbox'?el.checked:el.value;return}
+ if(el.dataset.a==='stagesel'){setStage(S.sel,el.value,'equipo');render()}
+ if(el.dataset.a==='policy'){B().policies[el.dataset.k]=el.value;log('permiso_cambiado',el.dataset.k+' → '+MODE[el.value][0]);render()}
+ if(el.dataset.a==='cap'){B().cap=Math.max(0,Math.min(50,+el.value||0));render()}
+});
+document.addEventListener('input',ev=>{
+ const id=ev.target.id;if(!id)return;
+ if(id==='sq'){S.q=ev.target.value;render();return}
+ S.drafts[id]=ev.target.value;
+});
+document.addEventListener('keydown',ev=>{
+ if(ev.key!=='Enter'||ev.shiftKey)return;const id=ev.target.id;
+ if(id==='cl'){ev.preventDefault();H.sendcl()}
+ if(id==='lg_u'||id==='lg_p'){ev.preventDefault();H.dologin()}
+ if(id==='hu'){ev.preventDefault();H.sendhu()}
+ if(id==='tq'){ev.preventDefault();H.test()}
+});
+/* arrastrar tarjetas y archivos */
+document.addEventListener('dragstart',ev=>{const d=ev.target.closest&&ev.target.closest('[data-drag]');if(d){ev.dataTransfer.setData('text/plain',d.dataset.drag);ev.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',ev=>{
+ const c=ev.target.closest&&ev.target.closest('[data-drop]');if(c){ev.preventDefault();c.classList.add('ov')}
+ const z=ev.target.closest&&ev.target.closest('#dz');if(z){ev.preventDefault();z.classList.add('ov')}
+});
+document.addEventListener('dragleave',ev=>{const c=ev.target.closest&&ev.target.closest('.ov');if(c)c.classList.remove('ov')});
+document.addEventListener('drop',ev=>{
+ const c=ev.target.closest&&ev.target.closest('[data-drop]');
+ if(c){ev.preventDefault();const id=ev.dataTransfer.getData('text/plain');if(id){setStage(id,c.dataset.drop,'equipo');toast('Movido a '+c.dataset.drop);render()}return}
+ const z=ev.target.closest&&ev.target.closest('#dz');
+ if(z){ev.preventDefault();[...ev.dataTransfer.files].forEach(readFile)}
+});
+const hot=window.claude&&window.claude.hot;
+render();if(hot&&hot.ready){hot.ready(d=>{if(d&&d.brands){S=d;render()}})}
+</script>
+</body>
+</html>

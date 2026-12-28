@@ -5,6 +5,7 @@ import { db } from "./db.js";
 import { verifySignature, parseWebhook } from "./whatsapp.js";
 import { ingestMessage, applyStatus } from "./inbound.js";
 import { runAgent } from "./agent.js";
+import { registerConsole } from "./console.js";
 
 const QUEUE = "agent-reply";
 
@@ -26,7 +27,14 @@ async function main() {
   // Guardamos el cuerpo crudo: la firma de Meta se valida sobre los bytes exactos.
   app.addContentTypeParser("application/json", { parseAs: "buffer" }, (_req, body, done) => done(null, body));
 
+  const enqueue = async (job: { conversationId: string; messageId: string; brandId: string }, key: string) => {
+    await boss.send(QUEUE, job, { singletonKey: key, retryLimit: 3, retryDelay: 10, retryBackoff: true });
+  };
+
   app.get("/health", async () => ({ ok: true }));
+
+  // Paginas de prueba (landing, consola de chat y prototipo visual) en el mismo servidor.
+  registerConsole(app, pool, enqueue);
 
   // Verificacion inicial del webhook (Meta llama con GET)
   app.get("/webhooks/whatsapp", async (req, reply) => {
@@ -46,9 +54,6 @@ async function main() {
     try { payload = JSON.parse(raw.toString("utf8")); } catch { return reply.code(400).send("bad json"); }
 
     const { messages, statuses } = parseWebhook(payload);
-    const enqueue = async (job: { conversationId: string; messageId: string; brandId: string }, key: string) => {
-      await boss.send(QUEUE, job, { singletonKey: key, retryLimit: 3, retryDelay: 10, retryBackoff: true });
-    };
     try {
       for (const m of messages) {
         const r = await ingestMessage(pool, m, enqueue);

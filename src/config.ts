@@ -11,6 +11,8 @@ export const config = {
   get verifyToken() { return req("WA_VERIFY_TOKEN"); },
   get encryptionKey() { return req("ENCRYPTION_KEY"); },
   get anthropicKey() { return req("ANTHROPIC_API_KEY"); },
+  consoleKey: opt("TEST_CONSOLE_KEY", ""),
+  testPhoneNumberId: opt("TEST_PHONE_NUMBER_ID", "111111"),
   waApiVersion: opt("WA_API_VERSION", "v23.0"),
   waDryRun: opt("WA_DRY_RUN", "true") !== "false",
   model: opt("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
