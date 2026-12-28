@@ -36,15 +36,17 @@ function deny(reply: FastifyReply) {
 }
 
 export function registerConsole(app: FastifyInstance, pool: pg.Pool, enqueue: Enqueue) {
-  const serve = (route: string, file: string) =>
+  const serve = (route: string, file: string, type = "text/html; charset=utf-8") =>
     app.get(route, async (_req, reply) => {
       const html = page(file);
       if (!html) return reply.code(404).send("no encontrado");
-      return reply.type("text/html; charset=utf-8").header("x-robots-tag", "noindex").send(html);
+      return reply.type(type).header("x-robots-tag", "noindex").header("cache-control", "no-store").send(html);
     });
   serve("/", "index.html");
   serve("/probar", "probar.html");
   serve("/demo", "demo.html");
+  serve("/app", "app.html");
+  serve("/live.js", "live.js", "application/javascript; charset=utf-8");
 
   app.post("/api/probar/enviar", async (req, reply) => {
     if (!keyOk(req)) return deny(reply);

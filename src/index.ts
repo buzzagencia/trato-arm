@@ -6,6 +6,7 @@ import { verifySignature, parseWebhook } from "./whatsapp.js";
 import { ingestMessage, applyStatus } from "./inbound.js";
 import { runAgent } from "./agent.js";
 import { registerConsole } from "./console.js";
+import { registerPanel } from "./panel.js";
 
 const QUEUE = "agent-reply";
 
@@ -35,6 +36,7 @@ async function main() {
 
   // Paginas de prueba (landing, consola de chat y prototipo visual) en el mismo servidor.
   registerConsole(app, pool, enqueue);
+  registerPanel(app, pool, enqueue);
 
   // Verificacion inicial del webhook (Meta llama con GET)
   app.get("/webhooks/whatsapp", async (req, reply) => {
