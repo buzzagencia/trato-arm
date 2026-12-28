@@ -20,8 +20,21 @@ export function costUsd(model: string, u: Usage): number | null {
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-// Palabras que indican que la venta esta por cerrarse: cobro, reserva, descuento, cotizacion.
-const CLOSING = /\b(reserv\w*|pagar|pago|pagos|depositar|deposito|transfer\w*|yape|plin|comprobante|voucher|descuento|rebaja|oferta|cotiz\w*|presupuesto|confirm\w*|cuanto sale|precio final|adelanto|separar)\b/;
+// Solo intencion clara de pagar o reservar ya. Preguntar precio, cotizacion o descuento NO activa el modelo fuerte:
+// eso lo resuelve Haiku (y los descuentos los decide una persona).
+const CLOSING = new RegExp([
+  "quiero (pagar|reservar|separar|depositar|comprar)",
+  "(voy a|vamos a|puedo|podria|puedes|como) (pagar|pago|reservar|separar|depositar|transferir)",
+  "como (hago|hacemos|realizo) (el |la )?(pago|reserva|deposito|transferencia)",
+  "(numero|nro|datos) de (cuenta|yape|plin)",
+  "(cuenta|cci|yape|plin) para (pagar|depositar|transferir)",
+  "(ya )?(pague|deposite|transferi|yapee|plinee|hice (el|la) (pago|deposito|transferencia|yape))",
+  "te (envio|mando|paso) (el )?(comprobante|voucher|captura)",
+  "(aqui|adjunto) (esta )?(el )?(comprobante|voucher)",
+  "(reservame|separame|apartame)",
+  "(lo|la) (reservo|separo|tomo|compro|llevo)",
+  "me (lo|la) (quedo|llevo)",
+].join("|"));
 
 /** Haiku para la charla normal; el modelo fuerte cuando el cliente va a cerrar, pagar o pedir descuento. */
 export function pickModel(
