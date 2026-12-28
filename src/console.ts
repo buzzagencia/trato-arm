@@ -46,6 +46,7 @@ export function registerConsole(app: FastifyInstance, pool: pg.Pool, enqueue: En
   serve("/probar", "probar.html");
   serve("/demo", "demo.html");
   serve("/app", "app.html");
+  serve("/registro", "registro.html");
   serve("/live.js", "live.js", "application/javascript; charset=utf-8");
 
   app.post("/api/probar/enviar", async (req, reply) => {

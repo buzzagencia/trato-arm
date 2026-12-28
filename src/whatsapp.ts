@@ -65,6 +65,8 @@ export function mapMsgType(t: string): string {
 }
 
 export async function sendText(opts: { phoneNumberId: string; token: string; to: string; body: string }): Promise<string> {
+  // Numeros "simulador" (cuentas nuevas sin WhatsApp real): nunca salen a Meta.
+  if (opts.phoneNumberId.startsWith("sim-")) return `sim_${Date.now()}`;
   if (config.waDryRun) {
     console.log(`[WA_DRY_RUN] -> ${opts.to}: ${opts.body}`);
     return `dryrun_${Date.now()}`;

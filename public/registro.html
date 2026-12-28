@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Crear cuenta · Trato</title>
+<style>
+  :root{--verde:#0B4F3F;--tinta:#16201d;--gris:#5d6b66;--linea:#dfe5e2;--fondo:#f6f8f7;--rojo:#9b2c1d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--fondo);color:var(--tinta)}
+  main{max-width:440px;margin:0 auto;padding:48px 20px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+  p.sub{color:var(--gris);margin:0 0 24px;line-height:1.5}
+  form{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:22px}
+  label{display:block;font-size:13px;color:var(--gris);margin:14px 0 6px}
+  label:first-of-type{margin-top:0}
+  input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--linea);border-radius:8px;min-height:44px}
+  input:focus{outline:2px solid var(--verde);outline-offset:1px}
+  button{margin-top:20px;width:100%;font:inherit;font-weight:600;background:var(--verde);color:#fff;border:0;border-radius:8px;min-height:46px;cursor:pointer}
+  button:disabled{opacity:.6;cursor:wait}
+  .err{color:var(--rojo);font-size:14px;margin-top:12px;min-height:20px}
+  .pie{font-size:13px;color:var(--gris);margin-top:16px;line-height:1.5}
+  a{color:var(--verde)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Crea tu cuenta en Trato</h1>
+  <p class="sub">Prueba gratis 14 días. Conecta tu marca, carga lo que sabe tu negocio y deja que el agente atienda y cierre ventas por WhatsApp.</p>
+  <form id="f" novalidate>
+    <label for="nombre">Tu nombre</label>
+    <input id="nombre" autocomplete="name" maxlength="80">
+    <label for="marca">Nombre de tu marca o negocio</label>
+    <input id="marca" autocomplete="organization" maxlength="80" required>
+    <label for="email">Correo</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <label for="pass">Contraseña (mínimo 8 caracteres)</label>
+    <input id="pass" type="password" autocomplete="new-password" minlength="8" required>
+    <button id="b" type="submit">Crear cuenta</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+  <p class="pie">¿Ya tienes cuenta? <a href="/app">Ingresar</a></p>
+</main>
+<script>
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = document.getElementById('b'), err = document.getElementById('err');
+  err.textContent = ''; b.disabled = true;
+  try {
+    const r = await fetch('/api/panel/registro', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        nombre: document.getElementById('nombre').value, marca: document.getElementById('marca').value,
+        email: document.getElementById('email').value, password: document.getElementById('pass').value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { err.textContent = j.error || 'No se pudo crear la cuenta.'; b.disabled = false; return; }
+    try { sessionStorage.setItem('pt', j.token); } catch (x) {}
+    location.href = '/app';
+  } catch (x) { err.textContent = 'No se pudo conectar con el servidor.'; b.disabled = false; }
+});
+</script>
+</body>
+</html>

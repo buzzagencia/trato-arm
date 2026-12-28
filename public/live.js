@@ -5,7 +5,7 @@
   'use strict';
   const API = '/api/panel';
   const LIVE = new Set(['inbox', 'pipe', 'appr', 'kb']);
-  let token = '', timer = null, lastHash = '', dry = true, typingAt = 0;
+  let token = '', timer = null, lastHash = '', dry = true, typingAt = 0, acct = {};
   try { token = sessionStorage.getItem('pt') || ''; } catch (e) {}
   const seen = {};
 
@@ -34,18 +34,36 @@
     S.page = 'login'; render();
   }
 
+  function blankBrand(name) {
+    const b = decorate(seed()).yemaya;
+    Object.assign(b, { name, convs: [], kb: [], appr: [], unans: [], log: [], bc: [], custom: [], rubro: '' });
+    b.ch.wa = { on: false, det: '' };
+    return b;
+  }
+
   function merge(j) {
-    dry = !!j.dryRun;
+    dry = !!j.dryRun; acct = j.cuenta || {};
+    const slugs = j.marcas.map((m) => m.slug);
+    for (const m of j.marcas) if (!S.brands[m.slug]) S.brands[m.slug] = blankBrand(m.name);
+    if (!acct.admin) for (const k of Object.keys(S.brands)) if (!slugs.includes(k)) delete S.brands[k];
+    if (!S.brands[S.brand] && slugs.length) { S.brand = slugs[0]; S.sel = null; }
+    if (!acct.admin && slugs.length) {
+      const m0 = j.marcas[0];
+      S.acct.emp = m0.name; S.acct.rs = m0.name; S.acct.mail = acct.email || ''; S.acct.tel = '';
+      S.acct.users = [{ id: 'u1', name: acct.nombre || acct.email || '', mail: acct.email || '', rol: 'Administrador', marcas: slugs, st: 'Activo', owner: true }];
+      S.acct.plan = m0.membresia && m0.membresia.estado === 'trial' ? 'Prueba gratis' : S.acct.plan;
+      S.acct.card = '';
+    }
     for (const m of j.marcas) {
-      const b = S.brands[m.slug]; if (!b) continue;
-      b.live = true; b.name = m.name; b.stages = m.stages; b.tone = m.tone; b.wa = m.whatsapp;
+      const b = S.brands[m.slug];
+      b.live = true; b.name = m.name; b.stages = m.stages; b.tone = m.tone; b.wa = m.whatsapp; b.mem = m.membresia;
       b.appr = m.appr; b.kb = m.kb;
       b.convs = m.convs.map((c) => {
         if (c.id === S.sel && S.view === 'inbox') seen[c.id] = c.msgs.length;
         if (c.msgs.length <= (seen[c.id] || 0)) c.unread = 0;
         return c;
       });
-      if (m.whatsapp && b.ch && b.ch.wa) b.ch.wa = { on: true, det: (m.whatsapp.display || m.whatsapp.phoneNumberId) + ' (número de prueba)' };
+      if (b.ch && b.ch.wa) b.ch.wa = m.whatsapp ? { on: true, det: (m.whatsapp.display || m.whatsapp.phoneNumberId) + (String(m.whatsapp.phoneNumberId).startsWith('sim-') ? '' : ' (número de prueba)') } : { on: false, det: '' };
     }
     const b = B();
     if (b && !b.convs.some((c) => c.id === S.sel)) S.sel = b.convs[0] ? b.convs[0].id : null;
@@ -173,8 +191,27 @@
   });
 
   /* ---------- marcar lo que sigue siendo demo ---------- */
-  function decorate() {
+  function decorateDom() {
+    if (S.page === 'login') {
+      const lu = document.querySelector('label[for=lg_u]'); if (lu) lu.textContent = 'Correo';
+      const u = document.getElementById('lg_u'); if (u) u.setAttribute('autocomplete', 'email');
+      document.querySelectorAll('#app .small, #app .hint, #app p').forEach((el) => {
+        if (/buzz/i.test(el.textContent) && /contrase/i.test(el.textContent) && el.children.length === 0) el.textContent = 'Ingresa con el correo y la contraseña de tu cuenta.';
+      });
+      const row = document.querySelector('[data-a=dologin]');
+      if (row && !document.querySelector('[data-live=signup]')) row.parentElement.insertAdjacentHTML('afterend', '<p class="small" data-live="signup" style="margin-top:14px">¿Aún no tienes cuenta? <a href="/registro">Crear cuenta gratis</a></p>');
+    }
     if (S.page !== 'app') return;
+    const bm = B() && B().mem, vw0 = document.getElementById('vw');
+    if (vw0 && bm && !acct.admin && !vw0.querySelector('.livebanner[data-mem]')) {
+      let msg = '', cls = '';
+      if (!bm.vigente) msg = 'Tu prueba o membresía venció. Puedes ver tus datos, pero para seguir usando Trato debes activar un plan.';
+      else if (bm.estado === 'trial' && bm.vence) {
+        const d = Math.max(0, Math.ceil((new Date(bm.vence).getTime() - Date.now()) / 86400000));
+        msg = 'Prueba gratis: te ' + (d === 1 ? 'queda 1 día' : 'quedan ' + d + ' días') + '.'; cls = ' ok';
+      }
+      if (msg) vw0.insertAdjacentHTML('afterbegin', '<div class="livebanner' + cls + '" data-mem="1">' + msg + '</div>');
+    }
     document.querySelectorAll('button.nv[data-v]').forEach((btn) => {
       const v = btn.dataset.v;
       if (!LIVE.has(v) && v !== 'set' && !btn.querySelector('.demo-tag')) btn.insertAdjacentHTML('beforeend', '<span class="demo-tag">demo</span>');
@@ -194,7 +231,7 @@
     }
   }
   const baseRender = window.render;
-  window.render = function () { baseRender(); try { decorate(); } catch (e) {} };
+  window.render = function () { baseRender(); try { decorateDom(); } catch (e) {} };
 
   /* ---------- arranque ---------- */
   if (token) { enter().catch(() => { S.page = 'login'; render(); }); }
