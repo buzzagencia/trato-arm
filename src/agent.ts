@@ -83,15 +83,13 @@ export async function runAgent(pool: pg.Pool, job: { conversationId: string; mes
 
   // Debounce e idempotencia: si el cliente escribio algo despues, el ultimo mensaje se encarga;
   // si ya salio una respuesta valida despues de este mensaje, no se responde dos veces.
-  const me = await pool.query("select created_at from messages where id = $1", [messageId]);
-  const mine = me.rows[0]?.created_at;
-  if (!mine) return;
+  // La comparacion se hace en SQL: JS recorta los microsegundos de la fecha y el mensaje se saltaria a si mismo.
   const skip = await pool.query(
-    `select 1 from messages
-     where conversation_id = $1 and created_at > $2
-       and (direction = 'in' or (direction = 'out' and status <> 'failed'))
+    `select 1 from messages m, messages me
+     where me.id = $2 and m.conversation_id = $1 and m.created_at > me.created_at
+       and (m.direction = 'in' or (m.direction = 'out' and m.status <> 'failed'))
      limit 1`,
-    [conversationId, mine],
+    [conversationId, messageId],
   );
   if (skip.rows.length > 0) return;
 
